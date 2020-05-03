@@ -30,7 +30,7 @@ namespace MissionPlanner.Maps
             Size = icong.Size;
         }
 
-        public override void OnRender(Graphics g)
+        public override void OnRender(IGraphics g)
         {
             var temp = g.Transform;
             g.TranslateTransform(LocalPosition.X, LocalPosition.Y);

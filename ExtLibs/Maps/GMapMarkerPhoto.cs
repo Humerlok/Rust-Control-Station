@@ -62,7 +62,7 @@ namespace MissionPlanner.Maps
             footprintpoly.Stroke = Pens.Crimson;
         }
 
-        public override void OnRender(Graphics g)
+        public override void OnRender(IGraphics g)
         {
             if (shotBellowMinInterval)
                 g.DrawImageUnscaled(localcache2, LocalPosition.X, LocalPosition.Y);

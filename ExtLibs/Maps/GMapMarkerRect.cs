@@ -4,7 +4,7 @@ using System.Drawing.Drawing2D;
 using GMap.NET;
 using GMap.NET.WindowsForms;
 
-namespace MissionPlanner.Maps
+namespace GMap.NET.WindowsForms
 {
     /// <summary>
     /// used to override the drawing of the waypoint box bounding
@@ -25,6 +25,8 @@ namespace MissionPlanner.Maps
         }
 
         Color? initcolor = null;
+
+        public Color? FillColor = null;
 
         public GMapMarker InnerMarker;
 
@@ -49,7 +51,7 @@ namespace MissionPlanner.Maps
             Offset = new System.Drawing.Point(-Size.Width/2, -Size.Height/2 - 20);
         }
 
-        public override void OnRender(Graphics g)
+        public override void OnRender(IGraphics g)
         {
             base.OnRender(g);
 
@@ -77,11 +79,21 @@ namespace MissionPlanner.Maps
             // MainMap.FromLatLngToLocal(wpradposition);
 
             if (m2pixelheight > 0.5 && !double.IsInfinity(m2pixelheight))
+            {
                 g.DrawArc(Pen,
                     new System.Drawing.Rectangle(
-                        LocalPosition.X - Offset.X - (int) (Math.Abs(loc.X - LocalPosition.X)/2),
-                        LocalPosition.Y - Offset.Y - (int) Math.Abs(loc.X - LocalPosition.X)/2,
-                        (int) Math.Abs(loc.X - LocalPosition.X), (int) Math.Abs(loc.X - LocalPosition.X)), 0, 360);
+                        LocalPosition.X - Offset.X - (int)(Math.Abs(loc.X - LocalPosition.X) / 2),
+                        LocalPosition.Y - Offset.Y - (int)Math.Abs(loc.X - LocalPosition.X) / 2,
+                        (int)Math.Abs(loc.X - LocalPosition.X), (int)Math.Abs(loc.X - LocalPosition.X)), 0, 360);
+
+                if (FillColor.HasValue)
+                {
+                    g.FillPie(new SolidBrush(FillColor.Value), new System.Drawing.Rectangle(
+                                LocalPosition.X - Offset.X - (int)(Math.Abs(loc.X - LocalPosition.X) / 2),
+                                LocalPosition.Y - Offset.Y - (int)Math.Abs(loc.X - LocalPosition.X) / 2,
+                                (int)Math.Abs(loc.X - LocalPosition.X), (int)Math.Abs(loc.X - LocalPosition.X)), 0, 360);
+                }
+            }
         }
     }
 }

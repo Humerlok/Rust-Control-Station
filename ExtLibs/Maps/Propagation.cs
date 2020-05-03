@@ -14,7 +14,7 @@ using Extensions = MissionPlanner.Utilities.Extensions;
 
 namespace MissionPlanner.Maps
 {
-    public class Propagation
+    public class Propagation: IDisposable
     {
         private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private double[,] alts;
@@ -53,7 +53,7 @@ namespace MissionPlanner.Maps
         private int prev_res;
         private int prev_width;
         private double prev_zoom;
-        public bool switched;
+        private bool need_rf_redraw;
 
         public Propagation(IControl gMapControl1)
         {
@@ -72,6 +72,8 @@ namespace MissionPlanner.Maps
             elevation.Name = "elevation";
             elevation.IsBackground = true;
             elevation.Start();
+
+            need_rf_redraw = true;
         }
 
         // based on current drone alt, shows where can fly without hitting the surface
@@ -126,13 +128,22 @@ namespace MissionPlanner.Maps
             this.HomeLocation = HomeLocation;
             DroneLocation = Location;
             distance.Markers.Clear();
+
             if (connected && home_kmleft)
-                distance.Markers.Add(new GMapMarkerDistance(HomeLocation, battery_kmleft,
-                    Settings.Instance.GetFloat("Propagation_Tolerance")));
+            {
+                GMapMarkerDistance home_kmleft_marker = new GMapMarkerDistance(HomeLocation, battery_kmleft * 1000.0, Settings.Instance.GetFloat("Propagation_Tolerance"));
+                home_kmleft_marker.Pen = new Pen(Brushes.Red, 1);
+                home_kmleft_marker.Pen2 = new Pen(Brushes.Orange, 1);
+                distance.Markers.Add(home_kmleft_marker);
+            }
 
             if (connected && drone_kmleft)
-                distance.Markers.Add(new GMapMarkerDistance(Location, battery_kmleft,
-                    Settings.Instance.GetFloat("Propagation_Tolerance")));
+            {
+                GMapMarkerDistance drone_kmleft_marker = new GMapMarkerDistance(Location, battery_kmleft * 1000.0, Settings.Instance.GetFloat("Propagation_Tolerance"));
+                drone_kmleft_marker.Pen = new Pen(Brushes.Red, 1);
+                drone_kmleft_marker.Pen2 = new Pen(Brushes.Orange, 1);
+                distance.Markers.Add(drone_kmleft_marker);
+            }
         }
 
         private void elevation_calc()
@@ -192,17 +203,27 @@ namespace MissionPlanner.Maps
                                     height + extend / 2);
                                 imageDataRect = RectLatLng.FromLTRB(tl.Lng, tl.Lat, rb.Lng, rb.Lat);
 
+                                CancellationTokenSource cts = new CancellationTokenSource();
+                                ParallelOptions po = new ParallelOptions();
+                                po.CancellationToken = cts.Token;
+
                                 Parallel.ForEach(
-                                    Extensions.SteppedRange(res / 2, height + extend + 1 - res, res), y =>
+                                    Extensions.SteppedRange(res / 2, height + extend + 1 - res, res), po, y =>
                                     {
+                                        if (zoom != gMapControl1.Zoom || center != gMapControl1.Position)
+                                        {
+                                            center = gMapControl1.Position;
+                                            cts.Cancel();
+                                        }
+
+                                        if (cts.IsCancellationRequested) return;
                                         for (var x = res / 2; x < width + extend - res; x += res)
                                         {
-                                            // dont process if changed
-                                            if (zoom != gMapControl1.Zoom || area != gMapControl1.ViewArea)
-                                                return;
+                                            if (cts.IsCancellationRequested) return;
                                             var lnglat = gMapControl1.FromLocalToLatLng(x - extend / 2, y - extend / 2);
                                             var altresponce = srtm.getAltitude(lnglat.Lat, lnglat.Lng, zoom);
-                                            if (altresponce != srtm.altresponce.Invalid && altresponce != srtm.altresponce.Ocean)
+                                            if (altresponce != srtm.altresponce.Invalid &&
+                                                altresponce != srtm.altresponce.Ocean)
                                             {
                                                 alts[x, y] = altresponce.alt;
 
@@ -233,6 +254,10 @@ namespace MissionPlanner.Maps
                                 Extensions.SteppedRange(res / 2, height + extend + 1 - res, res), y =>
                                 {
                                     for (var x = res / 2; x < width + extend - res; x += res)
+                                    {
+                                        if (!ele_enabled)
+                                            return;
+
                                         if (ele_run)
                                         {
                                             var rel = altasl - alts[x, y];
@@ -278,6 +303,7 @@ namespace MissionPlanner.Maps
                                             for (var j = -res / 2; j <= res / 2; j++)
                                                 imageData[x + i, y + j] = gradcolor;
                                         }
+                                    }
                                 });
 
                             start2 = DateTime.Now;
@@ -286,11 +312,22 @@ namespace MissionPlanner.Maps
                                 new RectLatLng(imageDataRect.LocationTopLeft, imageDataRect.Size),
                                 new PointLatLngAlt(imageDataCenter));
 
-                            gMapControl1.Invoke((Action) delegate
+                            if (!ele_enabled)
+                                return;
+
+                            try
                             {
-                                elevationoverlay.Markers.Add(gMapMarkerElevation);
-                                if (elevationoverlay.Markers.Count > 1) elevationoverlay.Markers.RemoveAt(0);
-                            });
+                                gMapControl1.Invoke((Action) delegate
+                                {
+                                    elevationoverlay.Markers.Add(gMapMarkerElevation);
+                                    if (elevationoverlay.Markers.Count > 1) elevationoverlay.Markers.RemoveAt(0);
+                                });
+
+                            }
+                            catch (InvalidOperationException)
+                            {
+
+                            }
 
                             prev_position = center;
                             prev_alt = alt;
@@ -310,10 +347,10 @@ namespace MissionPlanner.Maps
                     {
                         start3 = DateTime.Now;
 
-                        if (prev_home != HomeLocation || switched ||
+                        if (prev_home != HomeLocation || need_rf_redraw ||
                             prev_range != Settings.Instance.GetFloat("Propagation_Range") || prev_alt2 != alt)
                         {
-                            switched = false;
+                            need_rf_redraw = false;
                             var pointslist = new List<PointLatLng>();
 
                             new SightGen(HomeLocation, pointslist, HomeLocation.Alt, DroneLocation, altasl);
@@ -334,6 +371,7 @@ namespace MissionPlanner.Maps
                             prev_alt2 = altasl;
                         }
                     }
+                    else need_rf_redraw = true;
 
                     /*Console.WriteLine("Propagation all {0} ms {1} ms  {2} ms {3} ms",
                         (DateTime.Now - start).TotalMilliseconds,
@@ -383,7 +421,19 @@ namespace MissionPlanner.Maps
 
             else if (normvalue > 1) normvalue = 1;
 
+            if (normvalue == Double.NaN)
+                normvalue = 0;
+
             return normvalue;
+        }
+
+        public void Dispose()
+        {
+            Stop();
+
+            distance?.Dispose();
+            elevationoverlay?.Dispose();
+            LineOfSight?.Dispose();
         }
     }
 }

@@ -22,7 +22,7 @@ namespace MissionPlanner.Maps
             this.target = target;
         }
 
-        public override void OnRender(Graphics g)
+        public override void OnRender(IGraphics g)
         {
             var temp = g.Transform;
             g.TranslateTransform(LocalPosition.X, LocalPosition.Y);
