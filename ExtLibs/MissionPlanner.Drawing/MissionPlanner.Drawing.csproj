@@ -3,9 +3,8 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <RootNamespace>System.Drawing</RootNamespace>
-    <SignAssembly>true</SignAssembly>
-    <AssemblyOriginatorKeyFile>open.snk</AssemblyOriginatorKeyFile>
-    <AssemblyName>MissionPlanner.Drawing</AssemblyName>
+
+    <AssemblyName>System.Drawing</AssemblyName>
     <AssemblyVersion>4.0.0.2</AssemblyVersion>
     <FileVersion>4.6.57.0</FileVersion>
   </PropertyGroup>
