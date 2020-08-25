@@ -36,14 +36,14 @@ public class SkiaGraphics : Graphics
 
 public static class Extension
 {
-    public static SKColor SKColor(this Color color)
+    internal static SKColor SKColor(this Color color)
     {
         var skcol = SkiaSharp.SKColor.Empty.WithAlpha(color.A).WithRed(color.R).WithGreen(color.G)
             .WithBlue(color.B);
         return skcol;
     }
 
-    public static SKPaint SKPaint(this Pen pen)
+    internal static SKPaint SKPaint(this Pen pen)
     {
         var paint = new SKPaint
         {
@@ -60,7 +60,7 @@ public static class Extension
         return paint;
     }
 
-    public static SKPaint SKPaint(this Font font)
+    internal static SKPaint SKPaint(this Font font)
     {
         return new SKPaint
         {
