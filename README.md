@@ -28,3 +28,10 @@ cd desktop/ui && npm ci && npm run tauri
 ## License
 
 GPLv3, see [COPYING.txt](COPYING.txt).
+
+## Third-party data
+
+- `rust/crates/ardupilot-meta/data/mavcmd.xml` (mission command catalog) comes from ArduPilot's
+  [Mission Planner](https://github.com/ArduPilot/MissionPlanner) (GPLv3), copied from the repository root.
+- `rust/crates/dronecan/dsdl/` is the DroneCAN/UAVCAN DSDL set, under its own MIT license
+  (see `rust/crates/dronecan/dsdl/LICENSE`).
