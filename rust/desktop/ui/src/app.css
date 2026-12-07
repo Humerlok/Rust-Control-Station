@@ -7,6 +7,9 @@
 .brand span { font-size: 10px; letter-spacing: 0.14em; color: var(--accent); }
 .brand strong { font-size: 15px; color: var(--text-strong); }
 .topbar .spacer { flex: 1; }
+.topbar > .nav-toggle { flex: none; width: 32px; height: 32px; padding: 0; font-size: 16px; line-height: 1; }
+.shell.nav-hidden { grid-template-columns: 1fr; }
+.nav[hidden] { display: none; }
 
 .nav { background: var(--panel); border-right: 1px solid var(--border); padding: 8px 6px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
 .nav button { text-align: left; border: 0; background: transparent; padding: 8px 10px; border-left: 3px solid transparent; border-radius: 0; }
