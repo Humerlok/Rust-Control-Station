@@ -1,6 +1,7 @@
 /** App shell: top bar, navigation and all screens; owns live telemetry (`useLive`) and the toast shown by `notify`. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isMockBackend } from "./api";
+import { loadSetting, saveSetting } from "./storage";
 import { ConnectBar } from "./components/ConnectBar";
 import { RebootButton } from "./components/RebootButton";
 import { paramStore } from "./useParams";
@@ -56,6 +57,21 @@ export function App() {
   const [view, setView] = useState("flight-data");
   const [toast, setToast] = useState<Toast | null>(null);
   const toastId = useRef(0);
+  // The left menu can be hidden to give the screens more room; the choice is remembered (Ctrl+B toggles it).
+  const [navHidden, setNavHidden] = useState(() => loadSetting("nav.hidden", false));
+
+  useEffect(() => saveSetting("nav.hidden", navHidden), [navHidden]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "b") {
+        event.preventDefault();
+        setNavHidden((hidden) => !hidden);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const notify = useCallback((text: string, ok: boolean) => {
     toastId.current += 1;
@@ -78,8 +94,17 @@ export function App() {
   }, [link.state, telemetry.connected, telemetry.vehicleType, selectedKey]);
 
   return (
-    <div className="shell">
+    <div className={navHidden ? "shell nav-hidden" : "shell"}>
       <header className="topbar">
+        <button
+          className="nav-toggle"
+          onClick={() => setNavHidden((hidden) => !hidden)}
+          aria-pressed={!navHidden}
+          aria-label={navHidden ? "Show the menu" : "Hide the menu"}
+          title={navHidden ? "Show the menu (Ctrl+B)" : "Hide the menu (Ctrl+B)"}
+        >
+          ☰
+        </button>
         <div className="brand">
           <span>ARDUPILOT</span>
           <strong>Control Station</strong>
@@ -90,7 +115,7 @@ export function App() {
         <RebootButton connected={connected} armed={telemetry.armed} notify={notify} />
       </header>
 
-      <nav className="nav" aria-label="Screens">
+      <nav className="nav" aria-label="Screens" hidden={navHidden}>
         {NAV.map((group) => (
           <div key={group.group}>
             <div className="group">{group.group}</div>
