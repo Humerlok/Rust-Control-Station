@@ -213,3 +213,5 @@ footer .logo{width:2.6rem;height:2.6rem;border-radius:.6rem}
 .feature figure{margin:0}
 .speedlog-feature{border:1px solid var(--accent-strong);border-radius:.9rem;padding:clamp(1.4rem,3vw,2.4rem);background:linear-gradient(135deg,rgba(94,129,172,.16),rgba(46,52,64,.4));margin:1rem 0}
 .wide-shot{margin:0 0 1.4rem}
+.lang .flag{width:1.5rem;height:1rem;display:block;border-radius:.18rem}
+.lang a{display:inline-flex;align-items:center}
