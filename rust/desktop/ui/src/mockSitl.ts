@@ -105,6 +105,7 @@ const CONTROLS: SitlControl[] = [
   slider("baro_noise", "sensors", "Barometer noise", "m", [0, 5, 0.05], 0, ["SIM_BARO_RND"]),
   slider("vib_x", "vibration", "Frequency X", "Hz", [0, 250, 1], 0, ["SIM_VIB_FREQ_X"]),
   slider("batt_voltage", "battery", "Full voltage", "V", [0, 120, 0.1], 12.6, ["SIM_BATT_VOLTAGE"]),
+  slider("batt_capacity", "battery", "Capacity", "Ah", [0, 300, 0.5], 0, ["SIM_BATT_CAP_AH"]),
   slider("speedup", "simulation", "Speed-up", "x", [0.5, 10, 0.5], 1, ["SIM_SPEEDUP"]),
   slider("frm_mass", "model", "Mass", "kg", [0.1, 500, 0.1], 3, ["SIM_FRM_MASS"]),
 ];

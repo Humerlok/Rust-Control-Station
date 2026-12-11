@@ -368,7 +368,7 @@ pub fn controls() -> Vec<SimControl> {
             "batt_voltage",
             Battery,
             "Full voltage",
-            "Battery voltage at start (models with a battery use their own)",
+            "Full pack voltage. Set a capacity below, or the voltage never drops",
             "V",
             (0.0, 120.0, 0.1),
             12.6,
@@ -378,13 +378,13 @@ pub fn controls() -> Vec<SimControl> {
             "batt_capacity",
             Battery,
             "Capacity",
-            "Battery capacity (models with a battery use their own)",
+            "Pack capacity. 0 = unlimited: the battery is never used up and the voltage does not drop \
+             (models with a battery use their own)",
             "Ah",
             (0.0, 300.0, 0.5),
-            10.0,
+            0.0,
             &["SIM_BATT_CAP_AH"],
-        )
-        .advanced(),
+        ),
         // Simulation
         slider(
             "speedup",
@@ -660,6 +660,16 @@ pub fn find_failure(id: &str) -> Option<Failure> {
 
 /// Thrust the failed motors keep, 0..1 (`SIM_ENGINE_MUL`).
 pub const ENGINE_THRUST_PARAM: &str = "SIM_ENGINE_MUL";
+
+/// Autopilot (not `SIM_*`) parameters a setting must also move to make sense: the simulated pack
+/// capacity (Ah) has to be the capacity the flight controller computes its remaining % from
+/// (`BATT_CAPACITY`, mAh), as SITL's own models do.
+pub fn companion_params(id: &str, value: f64) -> Vec<(&'static str, f64)> {
+    match id {
+        "batt_capacity" => vec![("BATT_CAPACITY", value * 1000.0)],
+        _ => Vec::new(),
+    }
+}
 
 /// Every parameter name the controls and failures can touch, for probing the vehicle.
 pub fn all_params() -> Vec<&'static str> {
