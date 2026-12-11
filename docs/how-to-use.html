@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use — Rust Control Station</title>
+<meta name="description" content="A tab-by-tab guide to Rust Control Station: Flight Data, Flight Plan, Calibration, Motor Test, DroneCAN, Firmware, Parameters, Extended Tuning, MAVFTP, Inspector and SpeedLOG.">
+<link rel="icon" href="https://raw.githubusercontent.com/Humerlok/rust-control-station/master/rust/desktop/src-tauri/icons/128x128.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#2e3440"/><g fill="none" stroke="#88c0d0" stroke-width="6"><circle cx="27" cy="27" r="15"/><circle cx="73" cy="27" r="15"/><circle cx="27" cy="73" r="15"/><circle cx="73" cy="73" r="15"/></g><g stroke="#88c0d0" stroke-width="6"><line x1="37" y1="37" x2="46" y2="46"/><line x1="63" y1="37" x2="54" y2="46"/><line x1="37" y1="63" x2="46" y2="54"/><line x1="63" y1="63" x2="54" y2="54"/></g><rect x="38" y="38" width="24" height="24" rx="6" fill="#eceff4"/><path d="M50 43 L57 57 L50 53 L43 57 Z" fill="#bf616a"/></svg>
+    <span>Rust Control Station</span>
+  </a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="how-to-use.html" class="active">How to use</a>
+    <a href="download.html">Downloads</a>
+    <a class="nav-github" href="https://github.com/Humerlok/Rust-Control-Station" target="_blank" rel="noopener">GitHub ↗</a>
+    <span class="lang"><a href="how-to-use.html" class="active" title="English">🇬🇧</a><a href="pt/como-usar.html" title="Português">🇧🇷</a></span>
+  </nav>
+</header>
+<main>
+  <section class="page-hero">
+    <p class="kicker">How to use</p>
+    <h1>Every tab in the program, explained</h1>
+    <p class="section-lead">Rust Control Station organises the work into four groups in the side menu: <strong>Flight</strong>, <strong>Setup</strong>, <strong>Config</strong> and <strong>Tools</strong>. The program is in <strong>beta</strong> and has been tested on a real drone only with the <strong>Cube Orange</strong> and <strong>Cube Orange+</strong>. The screenshots below are from the real program, beta version 0.6.2, with no vehicle connected yet — that is why the telemetry fields appear empty.</p>
+  </section>
+
+  <div class="guide">
+    <nav class="guide-index" aria-label="Guide index">
+      <p>Getting started</p>
+      <a href="#conectar">Connecting to the vehicle</a>
+      <p>Flight</p>
+      <a href="#flight-data">Flight Data</a>
+      <a href="#flight-plan">Flight Plan</a>
+      <p>Setup</p>
+      <a href="#calibration">Calibration</a>
+      <a href="#motor-test">Motor Test</a>
+      <a href="#dronecan">DroneCAN</a>
+      <a href="#firmware">Firmware</a>
+      <p>Config</p>
+      <a href="#parameters">Parameters</a>
+      <a href="#extended-tuning">Extended Tuning</a>
+      <a href="#mavftp">MAVFTP</a>
+      <p>Tools</p>
+      <a href="#inspector">Inspector</a>
+      <a href="#speedlog">SpeedLOG</a>
+    </nav>
+
+    <div>
+      <article id="conectar">
+        <h2>Connecting to the vehicle</h2>
+        <p class="when">The first step, in the top bar — it applies to every tab.</p>
+        <ol>
+          <li>Choose the connection type: <strong>Serial</strong> (USB straight into the flight controller), <strong>TCP</strong>, <strong>UDP</strong> or <strong>WebSocket</strong> (telemetry over the network).</li>
+          <li>Check the port or address next to it and click <strong>Connect</strong>. The badge changes from <em>Disconnected</em> to connected when the first heartbeat arrives.</li>
+          <li>If there is more than one vehicle or component on the link (a gimbal, for example), a selector lists each SYSID — <code>1-1 QUADROTOR</code>, <code>1-154 GIMBAL</code> — and you choose who you are talking to.</li>
+          <li>No vehicle handy? Choose <strong>Replay (log)</strong> and an ArduPilot <code>.BIN</code> file. The recorded flight plays back on screen, with play/pause, a timeline and speeds from 0.5× to 2×.</li>
+        </ol>
+        <p>The <strong>☰</strong> button (or <code>Ctrl+B</code>) hides the side menu to give the screen more room. The program remembers your choice.</p>
+      </article>
+
+      <article id="flight-data">
+        <h2>Flight Data</h2>
+        <p class="when">Flight · the flight screen, where you spend the whole flight.</p>
+        <figure><img src="assets/flight-data.webp" alt="Rust Control Station Flight Data screen, not connected"><figcaption>Flight Data with no connection: map, HUD showing “NO LINK”, Quick View and the actions panel disabled.</figcaption></figure>
+        <ul>
+          <li><strong>Map</strong> in satellite or street view, with the flight track, a <em>Follow</em> button to follow the vehicle and <em>Clear track</em> to wipe the track.</li>
+          <li><strong>HUD</strong> with artificial horizon, flight mode highlighted (it turns red for 2 s when it changes), heading, speed, altitude and battery.</li>
+          <li><strong>Quick View</strong>: a configurable grid (columns × rows) with hundreds of telemetry fields to choose from — altitude, distance from home, second GPS, vibration, wind and much more.</li>
+          <li><strong>Messages</strong>: the vehicle's messages, with alerts, critical errors and PreArm in a coloured strip at the bottom of the map.</li>
+          <li><strong>Actions</strong>: arm and disarm, switch modes (Auto, RTL, Loiter…), go to a waypoint, restart the mission and actions such as <em>Return to launch</em>.</li>
+        </ul>
+        <div class="caution"><p>Arming and disarming in flight ask for confirmation, and the safe button starts focused — a distracted Enter won't disarm the vehicle.</p></div>
+      </article>
+
+      <article id="flight-plan">
+        <h2>Flight Plan</h2>
+        <p class="when">Flight · plan the mission before you fly.</p>
+        <figure><img src="assets/flight-plan.webp" alt="Flight Plan screen, with map and empty command table"><figcaption>Flight Plan: plan type, default altitude and the command table below the map.</figcaption></figure>
+        <ol>
+          <li>Choose the plan <strong>Type</strong> — Mission, Fence or Rally —, the default altitude and the frame (relative, absolute…).</li>
+          <li>Click on the map to add points. Each point becomes a row in the table, with command, parameters, latitude, longitude, altitude, leg distance and azimuth.</li>
+          <li>Edit each row's command (TAKEOFF, WAYPOINT, RTL, DO_… and the full MAVLink command catalogue).</li>
+          <li><strong>Write</strong> sends the plan to the vehicle; <strong>Read</strong> downloads what is already stored on it. <strong>Load file</strong> and <strong>Save file</strong> keep the plan in a file, to reuse later.</li>
+        </ol>
+        <p>After writing, go back to Flight Data and check the mission drawn on the map before arming.</p>
+      </article>
+
+      <article id="calibration">
+        <h2>Calibration</h2>
+        <p class="when">Setup · getting the sensors to tell the truth.</p>
+        <figure><img src="assets/calibration.webp" alt="Calibration screen"><figcaption>Calibration: each sensor with its guided procedure.</figcaption></figure>
+        <ul>
+          <li><strong>Accelerometer</strong>: the six-position procedure, resting the vehicle on each face when the program asks.</li>
+          <li><strong>Compass</strong>: compass calibration by rotating the vehicle around the indicated axes, away from metal and magnetic fields.</li>
+          <li><strong>Gyro</strong> and <strong>Barometer</strong>: calibration with the vehicle still and level.</li>
+          <li><strong>Radio</strong>: transmitter channel travel, moving each stick to its extremes.</li>
+          <li><strong>ESC</strong>: calibration of the ESCs' throttle range.</li>
+        </ul>
+        <p>The vehicle's messages appear on the screen itself during the procedure, so you can follow each step without switching tabs.</p>
+        <div class="caution"><p>ESC and radio calibration involve the motors: props off, always.</p></div>
+      </article>
+
+      <article id="motor-test">
+        <h2>Motor Test</h2>
+        <p class="when">Setup · check motors, order and direction of rotation on the bench.</p>
+        <figure><img src="assets/motor-test.webp" alt="Motor Test screen"><figcaption>Motor Test: percentage, ESC telemetry and spin thresholds.</figcaption></figure>
+        <ul>
+          <li>Spin one motor at a time, or all of them in sequence, at whatever throttle percentage you set.</li>
+          <li>With ESC telemetry, see each motor's <strong>RPM, current, voltage and temperature</strong> during the test.</li>
+          <li>Check the <strong>spin thresholds</strong> — the percentage at which each motor starts turning — so you can set <code>MOT_SPIN_MIN</code> from data, not guesswork.</li>
+        </ul>
+        <div class="caution"><p>Motor testing means the vehicle tied down or props off. A motor spinning “just a little” still cuts fingers.</p></div>
+      </article>
+
+      <article id="dronecan">
+        <h2>DroneCAN</h2>
+        <p class="when">Setup · the nodes on the CAN bus: GPS, ESCs, sensors.</p>
+        <figure><img src="assets/dronecan.webp" alt="DroneCAN screen"><figcaption>DroneCAN: node list, health and bus messages.</figcaption></figure>
+        <ul>
+          <li>See every <strong>node</strong> on the bus: name, ID, mode, health, uptime and software CRC.</li>
+          <li>Edit <strong>node parameters</strong> straight from the station, with no separate program.</li>
+          <li>Manage <strong>ID allocation</strong>, restart a node and update <strong>node firmware</strong> over the bus itself.</li>
+          <li>Follow the <strong>messages</strong> the nodes publish, to debug a sensor that won't show up.</li>
+        </ul>
+      </article>
+
+      <article id="firmware">
+        <h2>Firmware</h2>
+        <p class="when">Setup · flash ArduPilot onto the board.</p>
+        <figure><img src="assets/firmware.webp" alt="Firmware screen"><figcaption>Firmware: board and serial port selection.</figcaption></figure>
+        <ol>
+          <li>Connect the board over USB and choose the serial port.</li>
+          <li>The program identifies the board and offers the ArduPilot versions for it (Copter, Plane, Rover…).</li>
+          <li>Confirm and follow the flashing through to the end, without unplugging the cable.</li>
+        </ol>
+        <p>Flashing has already been exercised on a real Cube Orange, with ArduCopter 4.7.2.</p>
+        <div class="caution"><p>After changing firmware, check the parameters before flying: save a <code>.param</code> file in the Parameters tab before flashing, so you can roll back.</p></div>
+      </article>
+
+      <article id="parameters">
+        <h2>Parameters</h2>
+        <p class="when">Config · every vehicle parameter, with descriptions.</p>
+        <figure><img src="assets/parameters.webp" alt="Parameters screen"><figcaption>Parameters: name, value, unit, range and description of each parameter.</figcaption></figure>
+        <ul>
+          <li>Download the vehicle's parameters and browse the grouped <strong>tree</strong>, or search by name.</li>
+          <li>Each parameter shows its <strong>value, unit, valid range and description</strong> — including what each option and each bit means, for bitmask parameters.</li>
+          <li>Edit and write back; changed values stay marked until they are written.</li>
+          <li><strong>Save to file</strong> keeps a backup <code>.param</code> and <strong>compare</strong> shows the difference between two sets — the vehicle's and a file's, for example.</li>
+        </ul>
+        <p>Some parameters only take effect after rebooting the board; the program tells you which ones, and the <strong>Reboot</strong> button is in the top bar.</p>
+      </article>
+
+      <article id="extended-tuning">
+        <h2>Extended Tuning</h2>
+        <p class="when">Config · fine tuning, without hunting parameters one by one.</p>
+        <figure><img src="assets/extended-tuning.webp" alt="Extended Tuning screen"><figcaption>Extended Tuning: gains grouped by function.</figcaption></figure>
+        <p>The gains you actually touch while tuning — attitude and position PID, speed, acceleration, gyro filter, Loiter and RTL behaviour — grouped and named by what they do, just like Mission Planner's Extended Tuning screen. Edit, write, and fly to validate; the old value is always one <code>.param</code> file away.</p>
+      </article>
+
+      <article id="mavftp">
+        <h2>MAVFTP</h2>
+        <p class="when">Config · the files that live on the vehicle.</p>
+        <figure><img src="assets/mavftp.webp" alt="MAVFTP screen"><figcaption>MAVFTP: Places shortcuts and the vehicle's file list.</figcaption></figure>
+        <ul>
+          <li>Browse the folders on the vehicle's card and memory: <code>/APM/LOGS</code>, <code>scripts</code> and whatever else exists — the <strong>Places</strong> shortcuts show only the folders that are really there.</li>
+          <li>Download logs and Lua scripts, upload new files and delete what you no longer need.</li>
+          <li>Downloading opens the system dialog so you can choose where to save.</li>
+        </ul>
+      </article>
+
+      <article id="inspector">
+        <h2>Inspector</h2>
+        <p class="when">Tools · every MAVLink message on the link, live.</p>
+        <figure><img src="assets/inspector.webp" alt="MAVLink Inspector screen"><figcaption>Inspector: messages by name, ID or rate.</figcaption></figure>
+        <ul>
+          <li>See which messages are arriving, from which SYSID/component and at what <strong>rate (Hz)</strong> — sort by name, by ID or by rate.</li>
+          <li>Open a message and see its <strong>decoded values</strong> field by field, updating live.</li>
+          <li>This is the screen that answers “is the vehicle sending that?” without guessing: telemetry that never arrives, a sensor that doesn't publish, a wrong rate.</li>
+        </ul>
+      </article>
+
+      <article id="speedlog">
+        <h2>SpeedLOG</h2>
+        <p class="when">Tools · read the flight log after it happens.</p>
+        <figure><img src="assets/speedlog.webp" alt="SpeedLOG screen"><figcaption>SpeedLOG: open a log from disk or download it straight from the connected vehicle.</figcaption></figure>
+        <ol>
+          <li><strong>Open log…</strong> opens a DataFlash <code>.BIN</code> from disk; <strong>Vehicle logs…</strong> lists and downloads the logs from the connected vehicle. Nothing is sent to the internet.</li>
+          <li>Tick fields in the sidebar to plot them — instances appear separately (<code>IMU[0]</code>, <code>IMU[1]</code>) and each panel takes up to 8 traces.</li>
+          <li>Drag on the chart to <strong>zoom</strong> (every panel follows), double-click to return to the whole log, and the <strong>synchronised cursor</strong> shows each trace's value at that instant, with the window's minimum, mean and maximum.</li>
+          <li><strong>Flight modes</strong> shade the chart background; ready-made presets (attitude, altitude, battery, vibration, motors, GPS, RC) build the panel in one click.</li>
+          <li>Log parameters, translated <code>MSG</code>/<code>ERR</code>/<code>EV</code> messages and a description of every field in <strong>Portuguese or English</strong>, working offline.</li>
+        </ol>
+        <p>Shortcuts: <code>/</code> search, <code>P</code> new panel, <code>M</code> modes, <code>R</code> reset zoom, <code>S</code> sidebar.</p>
+      </article>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#2e3440"/><g fill="none" stroke="#88c0d0" stroke-width="6"><circle cx="27" cy="27" r="15"/><circle cx="73" cy="27" r="15"/><circle cx="27" cy="73" r="15"/><circle cx="73" cy="73" r="15"/></g><g stroke="#88c0d0" stroke-width="6"><line x1="37" y1="37" x2="46" y2="46"/><line x1="63" y1="37" x2="54" y2="46"/><line x1="37" y1="63" x2="46" y2="54"/><line x1="63" y1="63" x2="54" y2="54"/></g><rect x="38" y="38" width="24" height="24" rx="6" fill="#eceff4"/><path d="M50 43 L57 57 L50 53 L43 57 Z" fill="#bf616a"/></svg>
+  <p>Rust Control Station — a ground control station for ArduPilot, written in Rust. Nordic theme (Nord palette). GPLv3.</p>
+  <p class="dim">A project by <a href="https://github.com/Humerlok" target="_blank" rel="noopener">Renan Mandelo Oliveira</a> · Not affiliated with ArduPilot. ArduPilot and Mission Planner are trademarks of their respective projects.</p>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
