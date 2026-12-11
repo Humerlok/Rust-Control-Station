@@ -327,6 +327,13 @@ export function Simulation({ sitl, link, notify, onFlightData }: Props) {
               )}
               {catalog.error && <p className="warn-text status-line">{catalog.error}</p>}
               {catalog.platform === "windows" && <p className="dim status-line">Windows offers the Mission Planner SITL builds (Stable, Beta, Dev).</p>}
+              {catalog.platform === "linuxArm" && (
+                <p className="warn-text status-line" role="note">
+                  ARM warning: the official Linux ARM simulators are 32-bit (armhf). They only start on computers that can run 32-bit ARM programs; many
+                  64-bit ARM computers cannot (the Start fails with "Exec format error"). If that happens, there is no official 64-bit ARM build: choose your
+                  own with "Own executable…".
+                </p>
+              )}
             </div>
           </section>
 

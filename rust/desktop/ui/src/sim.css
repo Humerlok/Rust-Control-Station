@@ -1,5 +1,7 @@
 /* Simulation page (views/Simulation.tsx, components/sim/*). */
 .sim-view { height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+/* Children keep their height and the page scrolls: .panel has min-height: 0, so they would otherwise be squashed (the start bar hid behind its button). */
+.sim-view > * { flex-shrink: 0; }
 .sim-setup { display: grid; grid-template-columns: minmax(360px, 1fr) minmax(380px, 1.1fr); gap: 10px; align-items: start; }
 @media (max-width: 1100px) { .sim-setup { grid-template-columns: 1fr; } }
 .sim-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }

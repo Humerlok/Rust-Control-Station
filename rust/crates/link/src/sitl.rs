@@ -212,6 +212,18 @@ fn io(error: impl std::fmt::Display) -> SitlError {
     SitlError::Io(error.to_string())
 }
 
+/// Extra text for a failed launch. The official Linux ARM builds are 32-bit (armhf), and most
+/// 64-bit ARM computers (Jetson Orin among them: the exact CPU decides) cannot run 32-bit
+/// programs; the kernel then answers "Exec format error" (ENOEXEC).
+fn launch_hint(platform: SitlPlatform, error: &std::io::Error) -> &'static str {
+    const ENOEXEC: i32 = 8;
+    if platform == SitlPlatform::LinuxArm && error.raw_os_error() == Some(ENOEXEC) {
+        " (the official ARM SITL builds are 32-bit; this computer cannot run 32-bit ARM programs, so choose your own 64-bit simulator with \"Own executable…\")"
+    } else {
+        ""
+    }
+}
+
 /// How the service reaches the outside world; tests replace the network and the process.
 #[derive(Clone)]
 pub struct SitlConfig {
@@ -703,9 +715,10 @@ impl SitlService {
         }
         let mut command = tokio::process::Command::from(std_command);
         command.kill_on_drop(true);
-        let mut child = command
-            .spawn()
-            .map_err(|e| io(format!("could not start {}: {e}", binary.display())))?;
+        let mut child = command.spawn().map_err(|e| {
+            let hint = launch_hint(self.inner.config.platform, &e);
+            io(format!("could not start {}: {e}{hint}", binary.display()))
+        })?;
         let pid = child.id();
         if let Some(out) = child.stdout.take() {
             tokio::spawn(read_lines(self.inner.clone(), out));
@@ -1256,6 +1269,16 @@ fn kill_pid(pid: u32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn launch_hint_only_for_exec_format_error_on_arm() {
+        let enoexec = std::io::Error::from_raw_os_error(8);
+        let enoent = std::io::Error::from_raw_os_error(2);
+        assert!(launch_hint(SitlPlatform::LinuxArm, &enoexec).contains("32-bit"));
+        assert_eq!(launch_hint(SitlPlatform::LinuxArm, &enoent), "");
+        assert_eq!(launch_hint(SitlPlatform::LinuxX64, &enoexec), "");
+        assert_eq!(launch_hint(SitlPlatform::Windows, &enoexec), "");
+    }
 
     #[test]
     fn status_matches_the_ui_contract() {
