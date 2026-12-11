@@ -36,6 +36,7 @@
       <p>Flight</p>
       <a href="#flight-data">Flight Data</a>
       <a href="#flight-plan">Flight Plan</a>
+      <a href="#simulation">Simulation</a>
       <p>Setup</p>
       <a href="#calibration">Calibration</a>
       <a href="#motor-test">Motor Test</a>
@@ -66,7 +67,7 @@
       <article id="flight-data">
         <h2>Flight Data</h2>
         <p class="when">Flight · the flight screen, where you spend the whole flight.</p>
-        <figure><img src="assets/flight-data.webp" alt="Rust Control Station Flight Data screen, not connected"><figcaption>Flight Data with no connection: map, HUD showing “NO LINK”, Quick View and the actions panel disabled.</figcaption></figure>
+        <figure><img src="assets/hero-mapa.webp" alt="Rust Control Station Flight Data screen, not connected"><figcaption>Flight Data replaying a recorded flight: satellite map with the track, HUD, Quick View and messages.</figcaption></figure>
         <ul>
           <li><strong>Map</strong> in satellite or street view, with the flight track, a <em>Follow</em> button to follow the vehicle and <em>Clear track</em> to wipe the track.</li>
           <li><strong>HUD</strong> with artificial horizon, flight mode highlighted (it turns red for 2 s when it changes), heading, speed, altitude and battery.</li>
@@ -88,6 +89,23 @@
           <li><strong>Write</strong> sends the plan to the vehicle; <strong>Read</strong> downloads what is already stored on it. <strong>Load file</strong> and <strong>Save file</strong> keep the plan in a file, to reuse later.</li>
         </ol>
         <p>After writing, go back to Flight Data and check the mission drawn on the map before arming.</p>
+      </article>
+
+      <article id="simulation">
+        <h2>Simulation</h2>
+        <p class="when">Flight · a full SITL simulator, no vehicle needed.</p>
+        <figure><img src="assets/simulador-setup.webp" alt="Simulation setup: firmware, frame, model and takeoff location"><figcaption>Simulation setup: firmware channel, frame, vehicle model and takeoff point on the map.</figcaption></figure>
+        <ol>
+          <li>Choose the <strong>firmware</strong>: Stable, Beta, Dev (latest) or your own executable. On Windows the program downloads the same SITL builds Mission Planner uses.</li>
+          <li>Pick the <strong>frame</strong> — Quad, Hexa, Octa, Y6 and coaxial Octa-quad, in their X, +, CW and DJI layouts — and the <strong>model</strong>, including your own JSON models.</li>
+          <li>Set the <strong>takeoff location</strong> by clicking the map or dragging the marker, with altitude and heading.</li>
+          <li>Adjust <strong>wind</strong> (speed and direction) and <strong>GPS</strong> (satellites and position noise), then <strong>Start simulation</strong>. The vehicle connects like a real one — fly it from Flight Data and Flight Plan.</li>
+        </ol>
+        <figure><img src="assets/simulador-falhas.webp" alt="Live simulation with failure injection"><figcaption>With the simulation running: inject failures and watch the vehicle react.</figcaption></figure>
+        <ul>
+          <li><strong>Failures</strong>: kill individual motors with a remaining-thrust slider, GPS loss, glitch and jamming, RC loss, compass failure, barometer failure or frozen, IMU failure and high vibration — plus <em>Shove</em> and <em>Twist</em> disturbances.</li>
+          <li><strong>Live settings</strong>: wind and turbulence, sensor noise (accelerometer, gyro, barometer, compass), vibration frequency per axis, battery voltage and simulation speed-up, all changeable mid-flight.</li>
+        </ul>
       </article>
 
       <article id="calibration">
@@ -187,7 +205,7 @@
       <article id="speedlog">
         <h2>SpeedLOG</h2>
         <p class="when">Tools · read the flight log after it happens.</p>
-        <figure><img src="assets/speedlog.webp" alt="SpeedLOG screen"><figcaption>SpeedLOG: open a log from disk or download it straight from the connected vehicle.</figcaption></figure>
+        <figure><img src="assets/speedlog-plot.webp" alt="SpeedLOG screen"><figcaption>SpeedLOG: open a log from disk or download it straight from the connected vehicle.</figcaption></figure>
         <ol>
           <li><strong>Open log…</strong> opens a DataFlash <code>.BIN</code> from disk; <strong>Vehicle logs…</strong> lists and downloads the logs from the connected vehicle. Nothing is sent to the internet.</li>
           <li>Tick fields in the sidebar to plot them — instances appear separately (<code>IMU[0]</code>, <code>IMU[1]</code>) and each panel takes up to 8 traces.</li>
