@@ -83,7 +83,13 @@ rust/
                        telemetry), DroneCanService (CAN forward relay as node 127: node table, logs, node parameters,
                        save, restart, node firmware update through a file server, dynamic node id allocation, bus
                        inspector with the same snapshot format as the MAVLink one), LogService (onboard logs: lists
-                       `/APM/LOGS` over MAVFTP when available, else LOG_REQUEST_LIST; downloads by FTP or LOG_DATA)
+                       `/APM/LOGS` over MAVFTP when available, else LOG_REQUEST_LIST; downloads by FTP or LOG_DATA),
+                       SitlService (downloads SITL builds into the app data folder, runs the simulator as a child
+                       process, connects the link over TCP 5760, writes SIM_* settings and failures; `sitl.rs`)
+    sitl/            — SITL simulator (Copter): frame table with motor layouts, model `.json` parser (what SITL reads,
+                       ignores or would crash on), command line, build catalog (Windows: Mission Planner Cygwin
+                       Stable/Beta/Dev; Linux: every manifest version), SIM_* controls and failures, embedded ArduPilot
+                       default params (`data/default_params`, provenance in `data/SOURCE.md`) (pure)
     map-cache/       — TileProvider, OfflineRegion, download policy validation
   desktop/
     src-tauri/       — thin Tauri shell: commands call LinkManager; telemetry/statustext/link events go to the UI
@@ -99,6 +105,13 @@ event listening unless `src-tauri/capabilities/default.json` grants it; adding a
 needs a rebuild that `tauri dev` does not trigger by itself (touch `src/main.rs`).
 
 ### Running without a drone
+
+Flight > Simulation runs ArduPilot SITL (Copter only for now): pick a build (or your own executable), a frame
+(quad/hexa/Y6/octa/octa-quad coaxial), optionally a model `.json` and a `.param` from your PC (only their paths are
+remembered, nothing is bundled), the takeoff point on a map, and wind/GPS/sensor settings; Start connects and opens
+Flight Data. While it runs, the page holds live settings and failure injection (motors, GPS, RC, compass, baro, IMU,
+vibration, shove/twist). Builds and the simulator's working folder are in `<app data>/sitl`. Tests use a fake
+simulator (`crates/link/tests/sitl.rs`); `tests/sitl_real.rs` runs the real one when `SITL_E2E` is set.
 
 Connect type "Replay (log)" plays a DataFlash `.BIN` log chosen with the native file dialog (the
 Connect bar shows a "Choose log…" button; selecting the type with no log picked opens the dialog).

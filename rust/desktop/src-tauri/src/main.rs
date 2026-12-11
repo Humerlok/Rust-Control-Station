@@ -21,6 +21,7 @@ mod motor_cmds;
 mod params_cmds;
 mod replay_cmds;
 mod save_dialog;
+mod sitl_cmds;
 mod speedlog_cmds;
 
 use std::sync::Arc;
@@ -29,7 +30,7 @@ use control_station_commands::{ActionInfo, ACTIONS};
 use control_station_link::{
     CalibrationService, ConnectionConfig, DroneCanService, FirmwareService, FtpService,
     InspectorService, LinkEvent, LinkInfo, LinkManager, LogService, MissionService,
-    MotorTestService, ParamService, ParamWriter, TelemetrySnapshot,
+    MotorTestService, ParamService, ParamWriter, SitlConfig, SitlService, TelemetrySnapshot,
 };
 use control_station_transport as transport;
 use control_station_vehicle_state::{FieldInfo, VehicleId, FIELDS};
@@ -179,7 +180,8 @@ fn main() {
     let firmware_link = link.clone();
     let motor_link = link.clone();
     let dronecan_link = link.clone();
-    tauri::Builder::default()
+    let sitl_link = link.clone();
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState { link })
         .setup(move |app| {
@@ -225,6 +227,47 @@ fn main() {
                         Ok(p) => {
                             if let Err(error) = ftp_handle.emit("ftp-progress", p) {
                                 eprintln!("failed to emit ftp-progress: {error}");
+                            }
+                        }
+                        Err(RecvError::Lagged(_)) => continue,
+                        Err(RecvError::Closed) => break,
+                    }
+                }
+            });
+
+            // SITL simulator: downloads builds into the app data folder, runs the simulator as a
+            // child process and connects the link to it.
+            let sitl_dir = app
+                .path()
+                .app_data_dir()
+                .unwrap_or_else(|_| std::env::temp_dir().join("rust-control-station"))
+                .join("sitl");
+            let sitl = SitlService::new(sitl_link, SitlConfig::new(sitl_dir.clone()));
+            let mut sitl_events = sitl.subscribe();
+            let mut sitl_log = sitl.subscribe_log();
+            app.manage(sitl);
+            app.manage(sitl_cmds::SitlCmdState::load(sitl_dir));
+            let sitl_handle = handle.clone();
+            tauri::async_runtime::spawn(async move {
+                loop {
+                    match sitl_events.recv().await {
+                        Ok(status) => {
+                            if let Err(error) = sitl_handle.emit("sitl", status) {
+                                eprintln!("failed to emit sitl: {error}");
+                            }
+                        }
+                        Err(RecvError::Lagged(_)) => continue,
+                        Err(RecvError::Closed) => break,
+                    }
+                }
+            });
+            let sitl_log_handle = handle.clone();
+            tauri::async_runtime::spawn(async move {
+                loop {
+                    match sitl_log.recv().await {
+                        Ok(line) => {
+                            if let Err(error) = sitl_log_handle.emit("sitl-log", line) {
+                                eprintln!("failed to emit sitl-log: {error}");
                             }
                         }
                         Err(RecvError::Lagged(_)) => continue,
@@ -522,8 +565,29 @@ fn main() {
             log_cmds::logs_cancel,
             log_cmds::logs_open,
             log_cmds::logs_save,
-            firmware_cmds::firmware_cancel
+            firmware_cmds::firmware_cancel,
+            sitl_cmds::sitl_catalog,
+            sitl_cmds::sitl_prepare,
+            sitl_cmds::sitl_inspect_model,
+            sitl_cmds::sitl_start,
+            sitl_cmds::sitl_stop,
+            sitl_cmds::sitl_reconnect,
+            sitl_cmds::sitl_status,
+            sitl_cmds::sitl_log,
+            sitl_cmds::sitl_set_control,
+            sitl_cmds::sitl_set_param,
+            sitl_cmds::sitl_set_failure,
+            sitl_cmds::sitl_clear_failures,
+            sitl_cmds::sitl_pick_file
         ])
-        .run(tauri::generate_context!())
-        .expect("failed to run desktop application");
+        .build(tauri::generate_context!())
+        .expect("failed to build desktop application");
+    app.run(|app, event| {
+        // The simulator is a child process: never leave it running after the window closes.
+        if let tauri::RunEvent::Exit = event {
+            if let Some(sitl) = app.try_state::<SitlService>() {
+                sitl.shutdown();
+            }
+        }
+    });
 }

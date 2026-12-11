@@ -38,6 +38,10 @@ import type {
   ParsedParamFile,
   ReplayStatus,
   SerialPortInfo,
+  SitlCatalog,
+  SitlModel,
+  SitlStartRequest,
+  SitlStatus,
   SpinParam,
   StatusText,
   SpeedLogInfo,
@@ -201,6 +205,28 @@ export interface Backend {
   onMissionProgress(cb: (p: MissionProgress) => void): Promise<Unlisten>;
   onFtpProgress(cb: (progress: FtpProgress) => void): Promise<Unlisten>;
   onFlashProgress(cb: (progress: FlashProgress) => void): Promise<Unlisten>;
+  /** Builds, frames, simulation controls and failures; `refresh` re-reads the build list online. */
+  sitlCatalog(refresh: boolean): Promise<SitlCatalog>;
+  /** Downloads a build (progress in `sitl` events); `force` downloads it again. */
+  sitlPrepare(id: string, force: boolean): Promise<void>;
+  /** Reads a model file and checks it against `frame`. */
+  sitlInspectModel(path: string, frame: string | null): Promise<SitlModel>;
+  /** Downloads if needed, starts the simulator and connects to it. */
+  sitlStart(request: SitlStartRequest): Promise<SitlStatus>;
+  sitlStop(): Promise<void>;
+  /** Connects the link to the running simulator again. */
+  sitlReconnect(): Promise<void>;
+  sitlStatus(): Promise<SitlStatus>;
+  sitlLog(): Promise<string[]>;
+  sitlSetControl(id: string, value: number): Promise<void>;
+  sitlSetParam(name: string, value: number): Promise<number>;
+  /** For the motor failure `value` is the bitmask of failed motors. */
+  sitlSetFailure(id: string, active: boolean, value: number | null): Promise<void>;
+  sitlClearFailures(): Promise<void>;
+  /** Native file dialog; a `binary` chosen here is then allowed to run. Null when cancelled. */
+  sitlPickFile(kind: "model" | "params" | "binary"): Promise<string | null>;
+  onSitl(cb: (s: SitlStatus) => void): Promise<Unlisten>;
+  onSitlLog(cb: (line: string) => void): Promise<Unlisten>;
 }
 
 // Event names must match the `emit(...)` calls in src-tauri/src/main.rs.
@@ -327,6 +353,21 @@ const tauriBackend: Backend = {
   onFtpProgress: subscribe<FtpProgress>("ftp-progress"),
   onFlashProgress: subscribe<FlashProgress>("flash-progress"),
   onLogsProgress: subscribe<VehicleLogProgress>("logs-progress"),
+  sitlCatalog: (refresh) => invoke("sitl_catalog", { refresh }),
+  sitlPrepare: (id, force) => invoke("sitl_prepare", { id, force }),
+  sitlInspectModel: (path, frame) => invoke("sitl_inspect_model", { path, frame }),
+  sitlStart: (request) => invoke("sitl_start", { request }),
+  sitlStop: () => invoke("sitl_stop"),
+  sitlReconnect: () => invoke("sitl_reconnect"),
+  sitlStatus: () => invoke("sitl_status"),
+  sitlLog: () => invoke("sitl_log"),
+  sitlSetControl: (id, value) => invoke("sitl_set_control", { id, value }),
+  sitlSetParam: (name, value) => invoke("sitl_set_param", { name, value }),
+  sitlSetFailure: (id, active, value) => invoke("sitl_set_failure", { id, active, value }),
+  sitlClearFailures: () => invoke("sitl_clear_failures"),
+  sitlPickFile: (kind) => invoke("sitl_pick_file", { kind }),
+  onSitl: subscribe<SitlStatus>("sitl"),
+  onSitlLog: subscribe<string>("sitl-log"),
 };
 
 // Mock when asked via `?mock=1` or when not running inside the Tauri webview.

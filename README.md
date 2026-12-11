@@ -35,3 +35,5 @@ GPLv3, see [COPYING.txt](COPYING.txt).
   [Mission Planner](https://github.com/ArduPilot/MissionPlanner) (GPLv3), copied from the repository root.
 - `rust/crates/dronecan/dsdl/` is the DroneCAN/UAVCAN DSDL set, under its own MIT license
   (see `rust/crates/dronecan/dsdl/LICENSE`).
+- `rust/crates/sitl/data/default_params/` are the SITL copter default parameter files from ArduPilot's
+  `Tools/autotest/default_params` (GPLv3); the source commit is in `rust/crates/sitl/data/SOURCE.md`.

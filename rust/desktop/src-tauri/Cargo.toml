@@ -10,6 +10,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 serde.workspace = true
+serde_json.workspace = true
 base64 = "0.22"
 tokio.workspace = true
 control-station-firmware = { path = "../../crates/firmware" }
@@ -21,4 +22,5 @@ control-station-ardupilot-meta = { path = "../../crates/ardupilot-meta" }
 control-station-params = { path = "../../crates/params" }
 control-station-mission = { path = "../../crates/mission" }
 control-station-speedlog = { path = "../../crates/speedlog" }
+control-station-sitl = { path = "../../crates/sitl" }
 tauri-plugin-dialog = "2"

@@ -13,6 +13,7 @@ members = [
   "crates/mavftp",
   "crates/dronecan",
   "crates/firmware",
+  "crates/sitl",
   "crates/link",
   "desktop/src-tauri",
 ]
@@ -32,4 +33,4 @@ authors = ["Rust Control Station contributors"]
 thiserror = "2.0"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-tokio = { version = "1.43", features = ["macros", "rt-multi-thread", "sync", "net", "time", "io-util"] }
+tokio = { version = "1.43", features = ["macros", "rt-multi-thread", "sync", "net", "time", "io-util", "process"] }

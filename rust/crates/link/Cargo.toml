@@ -20,6 +20,7 @@ control-station-mission = { path = "../mission" }
 control-station-mavftp = { path = "../mavftp" }
 control-station-firmware = { path = "../firmware" }
 control-station-dronecan = { path = "../dronecan" }
+control-station-sitl = { path = "../sitl" }
 num-traits = "0.2"
 
 [dev-dependencies]

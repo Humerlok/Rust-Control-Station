@@ -1,0 +1,127 @@
+/* Simulation page (views/Simulation.tsx, components/sim/*). */
+.sim-view { height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.sim-setup { display: grid; grid-template-columns: minmax(360px, 1fr) minmax(380px, 1.1fr); gap: 10px; align-items: start; }
+@media (max-width: 1100px) { .sim-setup { grid-template-columns: 1fr; } }
+.sim-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sim-card > header { gap: 8px; }
+.sim-card > header .row { align-items: center; }
+.sim-card-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.sim-card h3, .sim-group h3 { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--nord8); margin: 0 0 4px; }
+.sim-view .spacer { flex: 1; }
+
+.segmented { display: flex; flex-wrap: wrap; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; width: fit-content; }
+.segmented button { border: 0; border-radius: 0; border-right: 1px solid var(--border); background: var(--bg); padding: 6px 16px; }
+.segmented button:last-child { border-right: 0; }
+.segmented button.active { background: var(--accent-strong); color: var(--nord6); }
+.sim-build-state { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sim-file { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sim-file .mono { flex: 1; min-width: 0; }
+
+.sim-card-body.sim-frame-groups { flex-direction: row; flex-wrap: wrap; gap: 10px 16px; }
+.sim-frames { display: flex; flex-wrap: wrap; gap: 6px; }
+.sim-frame { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 104px; padding: 6px 4px; background: var(--bg); font-size: 12px; }
+.sim-frame span { text-align: center; line-height: 1.15; }
+.sim-frame.active { border-color: var(--accent); background: rgba(136, 192, 208, 0.12); color: var(--text-strong); box-shadow: inset 0 0 0 1px var(--accent); }
+
+.frame-diagram { flex: none; overflow: visible; }
+.frame-arm { stroke: var(--nord3); stroke-width: 4; stroke-linecap: round; }
+.frame-body { fill: var(--nord4); stroke: var(--nord0); stroke-width: 1; }
+.frame-motor circle { fill: rgba(46, 52, 64, 0.92); stroke-width: 2; }
+.frame-motor.lower circle { stroke-dasharray: 3 2; fill: rgba(46, 52, 64, 0.75); }
+.frame-motor .frame-spin { fill: none; stroke-width: 1.4; }
+.frame-motor text { font-size: 8.5px; font-weight: 700; fill: var(--text-strong); pointer-events: none; }
+.frame-motor.clickable { cursor: pointer; }
+.frame-motor.clickable:hover circle { fill: var(--nord2); }
+.frame-motor.selected circle { fill: rgba(235, 203, 139, 0.35); }
+.frame-motor.failed circle { fill: var(--nord11); stroke: var(--nord11); }
+
+.sim-model select { flex: 1; min-width: 0; }
+.sim-model-info { display: flex; gap: 12px; align-items: center; padding: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); }
+.sim-model-info dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; flex: 1; }
+.sim-model-info dt { font-size: 11px; color: var(--text-dim); }
+.sim-model-info dd { margin: 0; color: var(--text-strong); }
+
+.sim-location form.row input { width: 170px; height: 26px; }
+.sim-locations { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px 10px; }
+.sim-chip { display: inline-flex; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.sim-chip button { border: 0; border-radius: 0; background: var(--bg); padding: 2px 10px; font-size: 12px; }
+.sim-chip .sim-chip-x { padding: 2px 7px; border-left: 1px solid var(--border); color: var(--text-dim); }
+.sim-chip .sim-chip-x:hover:not(:disabled) { color: var(--danger); }
+.sim-chip.active { border-color: var(--nord13); }
+.sim-chip.active button:first-child { color: var(--nord13); }
+.sim-detached { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.sim-map { position: relative; height: 320px; border-bottom: 1px solid var(--border); }
+.sim-map .map { height: 100%; }
+.sim-map-hint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 500; padding: 3px 10px; border-radius: 10px; font-size: 11px; background: rgba(46, 52, 64, 0.85); pointer-events: none; white-space: nowrap; }
+.sim-home-icon { background: none; border: 0; }
+.sim-home-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 10px 10px 0; }
+.sim-home-fields .field { margin-bottom: 10px; font-size: 11px; }
+.sim-home-fields input.invalid { border-color: var(--warn); }
+
+.sim-groups { padding: 8px 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px 14px; align-items: start; }
+.sim-group { display: flex; flex-direction: column; gap: 4px; }
+.sim-control { display: flex; flex-direction: column; gap: 2px; padding: 3px 6px; border: 1px solid transparent; border-radius: var(--radius); }
+.sim-control label { display: flex; justify-content: space-between; gap: 6px; color: var(--text); }
+.sim-control label .mono { font-size: 10px; }
+.sim-control.changed { border-color: rgba(163, 190, 140, 0.6); background: rgba(163, 190, 140, 0.08); }
+.sim-control.disabled { opacity: 0.5; }
+.sim-control-row { display: flex; align-items: center; gap: 8px; }
+.sim-control-row input[type="range"] { flex: 1; min-width: 60px; accent-color: var(--accent); padding: 0; border: 0; background: transparent; }
+.sim-control-value { display: flex; align-items: center; gap: 4px; flex: none; }
+.sim-control-value input { width: 72px; height: 24px; padding: 0 4px; text-align: right; }
+.sim-control-value .dim { min-width: 34px; font-size: 11px; }
+.sim-dial { flex: none; cursor: pointer; touch-action: none; }
+.sim-dial.disabled { cursor: not-allowed; }
+.sim-dial circle:first-child { fill: var(--bg); stroke: var(--border); stroke-width: 1.5; }
+.sim-dial text { font-size: 6px; fill: var(--text-dim); }
+.sim-dial line { stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; }
+.sim-dial .sim-dial-from { fill: var(--accent); }
+.sim-note { padding: 0 10px 10px; }
+
+.sim-startbar { position: sticky; bottom: 0; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 10px 12px; box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.3); }
+.sim-summary { display: flex; flex-direction: column; min-width: 0; }
+.sim-summary > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sim-start { flex: none; font-size: 15px; font-weight: 600; padding: 9px 26px; }
+.sim-starting { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--accent); border-radius: var(--radius); background: rgba(136, 192, 208, 0.1); color: var(--text-strong); }
+.spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--border); border-top-color: var(--accent); animation: sim-spin 0.8s linear infinite; }
+@keyframes sim-spin { to { transform: rotate(360deg); } }
+.sim-exited { padding: 8px 12px; border: 1px solid var(--danger); border-radius: var(--radius); background: rgba(191, 97, 106, 0.12); color: var(--text-strong); }
+.sim-exited pre { margin: 6px 0 0; white-space: pre-wrap; font-size: 12px; color: var(--text); }
+
+.sim-log > summary { display: flex; align-items: center; gap: 10px; padding: 6px 10px; cursor: pointer; list-style: none; }
+.sim-log > summary::-webkit-details-marker { display: none; }
+.sim-log > summary::before { content: "\25B8"; color: var(--text-dim); }
+.sim-log[open] > summary::before { content: "\25BE"; }
+.sim-log > summary button { padding: 1px 8px; }
+.sim-log pre { margin: 0; padding: 8px 10px; max-height: 240px; overflow: auto; font-size: 11.5px; line-height: 1.4; border-top: 1px solid var(--border); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Running */
+.sim-run { display: flex; flex-direction: column; gap: 10px; }
+.sim-runbar { display: flex; align-items: center; gap: 14px; padding: 10px 12px; }
+.sim-runinfo { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sim-runtitle { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.sim-state { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border: 1px solid var(--border); border-radius: 12px; font-size: 12px; }
+.sim-state i { width: 8px; height: 8px; border-radius: 50%; background: var(--caution); }
+.sim-state.running { border-color: var(--ok); color: var(--ok); }
+.sim-state.running i { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+.sim-state.stopping i, .sim-state.exited i { background: var(--danger); }
+.sim-run-grid { display: grid; grid-template-columns: minmax(380px, 1fr) minmax(380px, 1fr); gap: 10px; align-items: start; }
+@media (max-width: 1150px) { .sim-run-grid { grid-template-columns: 1fr; } }
+.sim-failures-body { padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+.sim-motor { display: flex; gap: 14px; align-items: center; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+.sim-motor.on { border-color: var(--danger); box-shadow: inset 3px 0 0 var(--danger); }
+.sim-motor-side { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.sim-motor-side .row > button { flex: 0 1 auto; }
+.sim-thrust { display: flex; align-items: center; gap: 8px; color: var(--text); }
+.sim-thrust input { flex: 1; accent-color: var(--accent); padding: 0; border: 0; background: transparent; }
+.sim-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.sim-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 8px 10px; min-height: 86px; text-align: left; background: var(--bg); }
+.sim-tile strong { color: var(--text-strong); }
+.sim-tile span { font-size: 11px; color: var(--text-dim); line-height: 1.25; flex: 1; }
+.sim-tile em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--text-dim); }
+.sim-tile.on { border-color: var(--danger); background: rgba(191, 97, 106, 0.18); }
+.sim-tile.on em { color: var(--danger); }
+.sim-kicks { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.nav-sim-dot { display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 5px var(--ok); vertical-align: middle; }
+.topbar > .sim-badge { flex: none; cursor: pointer; border-color: var(--ok); color: var(--ok); background: transparent; padding: 2px 8px; border-radius: 10px; font-size: 11px; letter-spacing: 0.06em; }

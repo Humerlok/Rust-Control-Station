@@ -1,0 +1,11 @@
+[package]
+name = "control-station-sitl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+control-station-firmware = { path = "../firmware" }

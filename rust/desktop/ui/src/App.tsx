@@ -7,6 +7,7 @@ import { RebootButton } from "./components/RebootButton";
 import { paramStore } from "./useParams";
 import { useLive } from "./useLive";
 import { useReplay } from "./useReplay";
+import { useSitl } from "./useSitl";
 import { Calibration } from "./views/Calibration";
 import { ExtendedTuning } from "./views/ExtendedTuning";
 import { DroneCan } from "./views/DroneCan";
@@ -17,11 +18,19 @@ import { Firmware } from "./views/Firmware";
 import { MavFtp } from "./views/MavFtp";
 import { MotorTest } from "./views/MotorTest";
 import { Parameters } from "./views/Parameters";
+import { Simulation } from "./views/Simulation";
 import { SpeedLog } from "./views/SpeedLog";
 
 type NavItem = { id: string; label: string };
 const NAV: Array<{ group: string; items: NavItem[] }> = [
-  { group: "Flight", items: [{ id: "flight-data", label: "Flight Data" }, { id: "flight-plan", label: "Flight Plan" }] },
+  {
+    group: "Flight",
+    items: [
+      { id: "flight-data", label: "Flight Data" },
+      { id: "flight-plan", label: "Flight Plan" },
+      { id: "simulation", label: "Simulation" },
+    ],
+  },
   {
     group: "Setup",
     items: [
@@ -54,6 +63,8 @@ export function App() {
   const { telemetry, link, messages, clearMessages } = useLive();
   // A new replay or a jump in its timeline invalidates the message list (and the map track, see FlightMap).
   const replay = useReplay(clearMessages);
+  const sitl = useSitl();
+  const simRunning = sitl.status.state === "running";
   const [view, setView] = useState("flight-data");
   const [toast, setToast] = useState<Toast | null>(null);
   const toastId = useRef(0);
@@ -111,6 +122,11 @@ export function App() {
         </div>
         <ConnectBar link={link} telemetry={telemetry} notify={notify} />
         <div className="spacer" />
+        {simRunning && (
+          <button className="sim-badge" onClick={() => setView("simulation")} title="A SITL simulator is running: open its controls">
+            SIM
+          </button>
+        )}
         {isMockBackend && <span className="badge warn" title="No Tauri backend: showing simulated data">SIMULATED</span>}
         <RebootButton connected={connected} armed={telemetry.armed} notify={notify} />
       </header>
@@ -122,6 +138,7 @@ export function App() {
             {group.items.map((item) => (
               <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => setView(item.id)}>
                 {item.label}
+                {item.id === "simulation" && simRunning && <i className="nav-sim-dot" aria-label="running" />}
               </button>
             ))}
           </div>
@@ -132,6 +149,9 @@ export function App() {
         {/* Every screen stays mounted and is only hidden, so unsaved edits and scroll positions survive navigation. */}
         <div className="view" hidden={view !== "flight-data"}>
           <FlightData telemetry={telemetry} messages={messages} onClearMessages={clearMessages} notify={notify} replay={replay} />
+        </div>
+        <div className="view" hidden={view !== "simulation"}>
+          <Simulation sitl={sitl} link={link} notify={notify} onFlightData={() => setView("flight-data")} />
         </div>
         <div className="view" hidden={view !== "flight-plan"}>
           <FlightPlan telemetry={telemetry} notify={notify} />

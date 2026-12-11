@@ -6,6 +6,42 @@ Legacy C# Mission Planner plus the new Rust/Tauri app in `rust/`. Phases 1-6 are
 
 Checks on 2026-11-06 (Linux ARM64, Jetson): `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (298 passed, 0 failed), `npm run build` and `npm run lint` all clean. The UI build warns that one chunk is over 500 kB (harmless, code-splitting would fix it).
 
+## SITL simulator, phase 1: Copter (branch `feature/sitl`, 2026-12-10)
+
+Flight > Simulation runs ArduPilot SITL from the app, replacing Mission Planner's SITL screen. Plan:
+`C:\Users\Renan\.claude\plans\ok-a-ideia-vai-vast-balloon.md` (Windows machine).
+
+- **Builds.** Windows offers the Mission Planner Cygwin builds (Stable/Beta/Dev: `ArduCopter.elf` saved as `.exe` plus
+  10 cygwin DLLs). Linux offers every Copter SITL in the firmware manifest (x86_64, armhf; there is no aarch64 SITL).
+  The user can also pick their own executable; only files chosen in the native dialog may run (`SitlCmdState`).
+- **Vehicle.** 15 frames (quad, hexa, Y6, octa, octa-quad coaxial; motor angles from `SIM_Frame.cpp`). The ArduPilot
+  default `.parm` files for each frame are embedded and passed with `--defaults`. An optional model `.json` (`-M frame:path`)
+  is checked first: SITL silently ignores nested or unknown keys and crashes on wrong types, so the page lists both.
+  An optional `.param` is remembered per model. The sample models in `sim models/` are examples only and are not bundled.
+- **Settings and failures.** Wind, GPS, sensors, vibration, battery and speed-up go to `rcs-sim.parm` (last in
+  `--defaults`) and are applied again once connected. While running they are live PARAM_SETs of SIM_* (REAL32, echo
+  checked). Failures: motor mask + remaining thrust, GPS loss/glitch/jam, RC loss, compass, baro, baro frozen, IMU 1,
+  vibration, and Shove/Twist kicks. Each control picks the newest param name the build has; missing ones are disabled.
+- **Link.** Start connects TCP 127.0.0.1:5760 and opens Flight Data. If the user connects elsewhere, writes are refused
+  (`Detached`) and the page offers Reconnect. The process is killed on Stop and on app exit (`taskkill /T /F`, `kill -9`).
+
+Verified: unit tests in `crates/sitl`; `crates/link/tests/sitl.rs` against a fake simulator (start, settings,
+failures, detach/reconnect, crash output, Windows download and cache); the opt-in parse of the `sim models/` files
+(`SITL_MODEL_DIR`); the UI in `?mock=1`. **Real SITL on Windows (2026-12-10, `tests/sitl_real.rs`, Mission Planner
+Stable build):** download of the exe and DLLs, Quad X and octa-quad with `sim models/DLV3_97kg-v2.json` (Cygwin loads
+the absolute path with a space, and the `--defaults` list), link connect, 48 SIM_* parameters found, live wind change,
+motor failure and restore, Stop with the process gone. Two fixes came out of it:
+- SITL takes the first TCP client as its GCS and exits when it leaves, so the port is never probed. The service waits
+  for the "SERIAL0 on TCP port" line instead.
+- ArduPilot drops PARAM_REQUEST_READs beyond its short queue, so the probe asks in batches of 8.
+
+**Not verified yet:**
+- The desktop app end to end (`npm run tauri`): Start → Flight Data, the kill on app exit.
+- Linux builds.
+- Older 4.x builds and their fallback parameter names.
+
+Phase 2: realism of the models, Plane.
+
 ## SpeedLOG: log plotter in Tools (branch `feature/speedlog`, 2026-11-12)
 
 SpeedLOG (github.com/Humerlok/SpeedLOG, the JS offline log viewer) rewritten in Rust and added as Tools > SpeedLOG.

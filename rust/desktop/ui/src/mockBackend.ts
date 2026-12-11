@@ -21,6 +21,7 @@ import { createDroneCanMock } from "./mockDroneCan";
 import { createMotorMock } from "./mockMotor";
 import { createParamsCalibrationMock } from "./mockParamsCalibration";
 import { createReplayMock, MOCK_LOG_PATH } from "./mockReplay";
+import { createSitlMock } from "./mockSitl";
 
 // Simulated circle: centre of the flight path and its radius in degrees of latitude.
 const CENTER = { lat: -21.92, lon: -47.93 };
@@ -251,7 +252,7 @@ export function createMockBackend(): Backend {
     };
   }
 
-  return {
+  const backend: Backend = {
     listSerialPorts: async () => [
       { name: "COM3", description: "USB Serial Device (CubeOrange+)" },
       { name: "COM7", description: "Standard Serial over Bluetooth link" },
@@ -353,5 +354,8 @@ export function createMockBackend(): Backend {
     ...createFtpMock(),
     ...createFirmwareMock(),
     ...createSpeedLogMock(),
+    // The simulator connects and disconnects this mock link (called only after `backend` exists).
+    ...createSitlMock({ connect: (config) => backend.connect(config), disconnect: () => backend.disconnect(), emitStatus }),
   };
+  return backend;
 }
