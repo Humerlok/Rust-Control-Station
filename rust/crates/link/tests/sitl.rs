@@ -241,6 +241,40 @@ async fn missing_files_and_unknown_frames_are_refused_before_starting() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// SITL on Linux refuses an absolute model path, so the model is staged in the simulator's working
+/// folder and the command line carries only that name.
+#[tokio::test(flavor = "multi_thread")]
+async fn the_model_is_staged_in_the_working_folder_and_passed_by_name() {
+    let port = free_port();
+    let dir = temp_dir("staged");
+    let models = temp_dir("staged-models");
+    // A name with a space and a comma: nothing of the user's path may reach SITL.
+    let original = models.join("my model, v2.json");
+    std::fs::write(&original, r#"{"num_motors": 8}"#).unwrap();
+    let service = SitlService::new(LinkManager::new(), config(dir.clone(), port, false));
+    let exe = std::env::current_exe().unwrap();
+    let mut req = request(&exe);
+    req.model_path = Some(original.display().to_string());
+
+    service.start(req).await.expect("start");
+    let staged = dir.join("run").join("instance0").join("model.json");
+    assert_eq!(
+        std::fs::read_to_string(&staged).unwrap(),
+        r#"{"num_motors": 8}"#
+    );
+    wait_until("the fake to print its arguments", || {
+        service
+            .log()
+            .iter()
+            .any(|l| l.contains("FAKE SITL ARGS -M octa-quad:model.json -O"))
+    })
+    .await;
+    assert!(original.is_file(), "the user's file is left where it is");
+    service.stop().await;
+    let _ = std::fs::remove_dir_all(dir);
+    let _ = std::fs::remove_dir_all(models);
+}
+
 #[tokio::test]
 async fn windows_builds_download_every_file_and_are_then_cached() {
     let dir = temp_dir("download");

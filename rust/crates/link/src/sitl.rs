@@ -45,6 +45,9 @@ pub type Launcher = Arc<dyn Fn(&Path, &[String]) -> std::process::Command + Send
 const LOG_LINES: usize = 400;
 const MANIFEST_MAX_AGE: Duration = Duration::from_secs(24 * 3600);
 const COMPLETE_MARKER: &str = ".complete";
+/// Name the model file gets in the simulator's working folder (see `start`).
+const STAGED_MODEL: &str = "model.json";
+
 /// How long the `SIM_*` probe keeps asking: a first start (new build, antivirus scan) can stall for
 /// several seconds while the firmware boots.
 const PROBE_TIME: Duration = Duration::from_secs(20);
@@ -664,9 +667,19 @@ impl SitlService {
         std::fs::write(&sim_file, sitl::param_file(&boot)).map_err(io)?;
         defaults.push(sim_file);
 
+        // The Linux SITL (4.7) refuses an absolute model path ("failed to load") but reads a name
+        // relative to its working folder, so the model is staged there on every start (an edited
+        // file is picked up) and passed as that name. The user's file is only read, never moved.
+        let model = match &request.model_path {
+            Some(path) => {
+                std::fs::copy(path, instance_dir.join(STAGED_MODEL)).map_err(io)?;
+                Some(PathBuf::from(STAGED_MODEL))
+            }
+            None => None,
+        };
         let spec = LaunchSpec {
             frame: frame.name.to_owned(),
-            model: request.model_path.as_ref().map(PathBuf::from),
+            model,
             home: request.home,
             speedup: request.speedup,
             defaults,
