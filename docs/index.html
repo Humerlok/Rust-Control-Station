@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust Control Station — Estação de controle para drones ArduPilot</title>
+<meta name="description" content="Estação de controle terrestre para veículos ArduPilot, escrita em Rust (Tauri 2 + React). Telemetria MAVLink, planejamento de missão, parâmetros, calibração, DroneCAN, firmware, SITL e análise de logs.">
+<meta property="og:title" content="Rust Control Station">
+<meta property="og:description" content="Ground control station para ArduPilot, em Rust. Sucessor do Mission Planner, com tema Nordic.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://raw.githubusercontent.com/Humerlok/rust-control-station/master/rust/desktop/src-tauri/icons/icon.png">
+<link rel="icon" href="https://raw.githubusercontent.com/Humerlok/rust-control-station/master/rust/desktop/src-tauri/icons/128x128.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#inicio">
+    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#2e3440"/><g fill="none" stroke="#88c0d0" stroke-width="6"><circle cx="27" cy="27" r="15"/><circle cx="73" cy="27" r="15"/><circle cx="27" cy="73" r="15"/><circle cx="73" cy="73" r="15"/></g><g stroke="#88c0d0" stroke-width="6"><line x1="37" y1="37" x2="46" y2="46"/><line x1="63" y1="37" x2="54" y2="46"/><line x1="37" y1="63" x2="46" y2="54"/><line x1="63" y1="63" x2="54" y2="54"/></g><rect x="38" y="38" width="24" height="24" rx="6" fill="#eceff4"/><path d="M50 43 L57 57 L50 53 L43 57 Z" fill="#bf616a"/></svg>
+    <span>Rust Control Station</span>
+  </a>
+  <nav>
+    <a href="index.html" class="active">Início</a>
+    <a href="como-usar.html">Como usar</a>
+    <a href="download.html">Downloads</a>
+    <a class="nav-github" href="https://github.com/Humerlok/Rust-Control-Station" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+</header>
+
+<main id="inicio">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="badge"><span class="dot"></span> Beta <span id="hero-version"></span>· Windows e Linux · x86_64 e ARM64</p>
+      <h1>A estação de controle do ArduPilot, reescrita em Rust.</h1>
+      <p class="lead">O <strong>Rust Control Station</strong> é o sucessor do Mission Planner: conecta no veículo por MAVLink e reúne voo, missão, parâmetros, calibração, DroneCAN, firmware e análise de logs numa interface moderna, no tema Nordic.</p>
+      <div class="cta-row">
+        <a class="btn primary" id="hero-download" href="download.html">Baixar a versão mais nova</a>
+        <a class="btn ghost" href="https://github.com/Humerlok/Rust-Control-Station" target="_blank" rel="noopener">Ver o código</a>
+      </div>
+      <ul class="transport-chips" aria-label="Formas de conexão">
+        <li>Serial / USB</li><li>TCP</li><li>UDP</li><li>WebSocket</li><li>Replay de log</li>
+      </ul>
+      <p class="hero-note">Sem drone na bancada? Abra um log <code>.BIN</code> no modo Replay, e reveja o voo inteiro na tela, sem sair do lugar.</p>
+    </div>
+
+    <!-- Recriação da tela Flight Data -->
+    <figure class="app-window" aria-label="Recriação ilustrativa da tela Flight Data">
+      <div class="window-bar">
+        <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
+        <span class="window-title">Rust Control Station — Flight Data</span>
+        <span class="conn-pill">● TCP 127.0.0.1:5760</span>
+      </div>
+      <div class="app-body">
+        <aside class="app-nav">
+          <p>Flight</p>
+          <a class="active">Flight Data</a><a>Flight Plan</a>
+          <p>Setup</p>
+          <a>Calibration</a><a>Motor Test</a><a>DroneCAN</a><a>Firmware</a>
+          <p>Config</p>
+          <a>Parameters</a><a>Extended Tuning</a><a>MAVFTP</a>
+          <p>Tools</p>
+          <a>Inspector</a><a>SpeedLOG</a>
+        </aside>
+        <div class="app-main">
+          <div class="map">
+            <svg class="track" viewBox="0 0 400 240" preserveAspectRatio="none" aria-hidden="true">
+              <polyline points="30,200 90,160 130,175 180,110 240,120 290,70 350,85" fill="none" stroke="#88c0d0" stroke-width="2.5"/>
+              <circle cx="30" cy="200" r="4" fill="#a3be8c"/>
+              <circle cx="350" cy="85" r="5" fill="#eceff4" stroke="#5e81ac" stroke-width="2"/>
+            </svg>
+            <div class="hud">
+              <span class="hud-mode">LOITER</span>
+              <div class="hud-horizon"><i></i></div>
+              <div class="hud-row"><span>ALT <b>42.6 m</b></span><span>GS <b>8.4 m/s</b></span></div>
+              <div class="hud-row"><span>HDG <b>128°</b></span><span>VS <b>0.2 m/s</b></span></div>
+              <div class="hud-batt"><i style="width:78%"></i></div>
+              <span class="hud-volt">49.8 V · 78%</span>
+            </div>
+            <span class="gps-badge">GPS 3D Fix · 17 sats · HDOP 0.7</span>
+            <span class="map-zoom">+<br>−</span>
+          </div>
+          <div class="quick-tiles">
+            <div><span>Altitude</span><b>42.6 m</b></div>
+            <div><span>Dist. home</span><b>318 m</b></div>
+            <div><span>Bateria</span><b>49.8 V</b></div>
+            <div><span>Corrente</span><b>21.3 A</b></div>
+            <div><span>Satélites</span><b>17</b></div>
+            <div><span>Tempo de voo</span><b>06:42</b></div>
+          </div>
+        </div>
+      </div>
+      <figcaption>Interface recriada para ilustração, nas cores e telas reais do programa.</figcaption>
+    </figure>
+  </section>
+
+  <section class="stats" aria-label="Resumo">
+    <div><b>11</b><span>abas de trabalho</span></div>
+    <div><b>5</b><span>formas de conectar</span></div>
+    <div><b>2</b><span>sistemas · Windows e Linux</span></div>
+    <div><b>2</b><span>arquiteturas · x86_64 e ARM64</span></div>
+    <div><b>GPLv3</b><span>código aberto</span></div>
+  </section>
+
+  <div class="beta-warning" style="margin:2rem 0 0">
+    <h3>⚠ Ainda é beta</h3>
+    <p>O Rust Control Station já foi testado em drone real, mas apenas com controladoras <strong>CubePilot Cube Orange</strong> e <strong>Cube Orange+</strong>. Em outras placas, valide cada função na bancada antes de voar. <a href="download.html">Leia o aviso completo nos downloads</a>.</p>
+  </div>
+
+  <!-- ============ PRA QUEM É ============ -->
+  <section class="section">
+    <p class="kicker">Pra quem é</p>
+    <h2>Feito por quem opera drone de verdade</h2>
+    <div class="cards">
+      <article><h3>Quem voa ArduPilot</h3><p>Operadores e pilotos que hoje dependem do Mission Planner e querem uma estação moderna, rápida e que rode igual no Windows e no Linux.</p></article>
+      <article><h3>Quem desenvolve e integra</h3><p>Quem monta, calibra e depura veículos: parâmetros, DroneCAN, MAVLink Inspector, motor test e firmware na mesma bancada, sem trocar de programa.</p></article>
+      <article><h3>Quem testa antes de voar</h3><p>Quem valida configuração e comportamento no SITL, injeta falhas, e depois lê o log do voo real no SpeedLOG para entender o que aconteceu.</p></article>
+    </div>
+    <p class="section-lead" style="margin-top:1.6rem">Copter, Plane, Rover e os demais veículos ArduPilot, de um quadricóptero de bancada a um OctaQuad coaxial de carga pesada — inclusive em ARM64, num Raspberry Pi ou Jetson ao lado do veículo.</p>
+  </section>
+
+  <!-- ============ RECURSOS ============ -->
+  <section id="recursos" class="section">
+    <p class="kicker">Recursos</p>
+    <h2>Tudo que a bancada e o campo pedem, num programa só</h2>
+    <p class="section-lead">Do primeiro arme à leitura do log depois do voo. Cada tela conversa com o veículo por MAVLink, com o núcleo em Rust cuidando do protocolo e a interface só apresentando.</p>
+    <div class="cards">
+      <article><h3>Flight Data</h3><p>Mapa com rastro, HUD com modo de voo em destaque, Quick View com centenas de campos de telemetria e faixa de alertas de PreArm e erros.</p></article>
+      <article><h3>Flight Plan</h3><p>Planejamento de missão no mapa: waypoints, comandos MAVLink, fence e rally, enviar e baixar do veículo, salvar e carregar arquivo.</p></article>
+      <article><h3>Simulation (SITL) <span class="soon">em desenvolvimento</span></h3><p>A próxima aba: subir o ArduPilot SITL de dentro do app, com frames, modelo JSON, vento e injeção de falhas, voando direto no Flight Data.</p></article>
+      <article><h3>Replay de log</h3><p>Toca um <code>.BIN</code> sem veículo: play/pause, linha do tempo arrastável, velocidade até 2× e o estado do voo restaurado a cada salto.</p></article>
+      <article><h3>Parameters</h3><p>Baixar, buscar, editar e gravar parâmetros, com árvore, comparação entre conjuntos e arquivos <code>.param</code>.</p></article>
+      <article><h3>Calibration</h3><p>Calibração de acelerômetro, bússola, rádio e demais sensores, guiada passo a passo.</p></article>
+      <article><h3>Extended Tuning</h3><p>Ajuste fino de PID e ganhos com os campos que importam, sem caçar parâmetro um a um.</p></article>
+      <article><h3>Motor Test</h3><p>Teste de motores e ordem de rotação direto da estação, com segurança de bancada.</p></article>
+      <article><h3>DroneCAN</h3><p>Inspecionar nós do barramento CAN, editar parâmetros dos nós, alocar ID, reiniciar e atualizar firmware de nó.</p></article>
+      <article><h3>Firmware</h3><p>Gravação de firmware ArduPilot na placa — já exercitada num Cube Orange real com ArduCopter 4.7.2.</p></article>
+      <article><h3>MAVFTP</h3><p>Navegar nos arquivos do veículo, baixar logs e scripts, com atalhos só para as pastas que existem.</p></article>
+      <article><h3>Inspector + SpeedLOG</h3><p>MAVLink Inspector para ver cada mensagem do enlace, e o SpeedLOG para plotar logs DataFlash com cursor sincronizado e zoom.</p></article>
+    </div>
+  </section>
+
+  <!-- ============ TELAS ============ -->
+  <section id="telas" class="section">
+    <p class="kicker">Telas</p>
+    <h2>Uma olhada por dentro</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-screen="plan" role="tab">Flight Plan</button>
+      <button class="tab" data-screen="speedlog" role="tab">SpeedLOG</button>
+      <button class="tab" data-screen="inspector" role="tab">Inspector</button>
+    </div>
+
+    <div class="screen active" id="screen-plan">
+      <div class="screen-map">
+        <svg viewBox="0 0 640 360" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points="120,290 120,90 330,60 520,130 500,300" fill="rgba(136,192,208,.08)" stroke="#88c0d0" stroke-dasharray="6 5"/>
+          <polyline points="120,290 120,90 330,60 520,130 500,300 120,290" fill="none" stroke="#a3be8c" stroke-width="2.5"/>
+          <g fill="#eceff4" stroke="#5e81ac" stroke-width="2">
+            <circle cx="120" cy="290" r="7"/><circle cx="120" cy="90" r="7"/><circle cx="330" cy="60" r="7"/><circle cx="520" cy="130" r="7"/><circle cx="500" cy="300" r="7"/>
+          </g>
+          <g fill="#2e3440" font-size="11" font-weight="700" text-anchor="middle">
+            <text x="120" y="294">H</text><text x="120" y="94">1</text><text x="330" y="64">2</text><text x="520" y="134">3</text><text x="500" y="304">4</text>
+          </g>
+        </svg>
+      </div>
+      <table class="screen-table">
+        <thead><tr><th>#</th><th>Comando</th><th>Alt</th><th>Lat</th><th>Lon</th></tr></thead>
+        <tbody>
+          <tr><td>H</td><td>HOME</td><td>0 m</td><td>-20.5386</td><td>-47.4009</td></tr>
+          <tr><td>1</td><td>TAKEOFF</td><td>30 m</td><td>-20.5386</td><td>-47.4009</td></tr>
+          <tr><td>2</td><td>WAYPOINT</td><td>60 m</td><td>-20.5361</td><td>-47.3982</td></tr>
+          <tr><td>3</td><td>WAYPOINT</td><td>60 m</td><td>-20.5348</td><td>-47.3955</td></tr>
+          <tr><td>4</td><td>RTL</td><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <p class="screen-caption">Flight Plan: missão desenhada no mapa, fence tracejada e a lista de comandos ao lado.</p>
+    </div>
+
+    <div class="screen" id="screen-speedlog">
+      <svg class="plot" viewBox="0 0 640 300" preserveAspectRatio="none" aria-hidden="true">
+        <g stroke="#434c5e"><line x1="0" y1="75" x2="640" y2="75"/><line x1="0" y1="150" x2="640" y2="150"/><line x1="0" y1="225" x2="640" y2="225"/></g>
+        <rect x="180" y="0" width="300" height="300" fill="rgba(163,190,140,.07)"/>
+        <polyline points="0,260 80,250 160,180 240,90 320,70 400,75 480,140 560,230 640,258" fill="none" stroke="#88c0d0" stroke-width="2.5"/>
+        <polyline points="0,270 80,265 160,220 240,150 320,130 400,135 480,185 560,245 640,266" fill="none" stroke="#ebcb8b" stroke-width="2"/>
+        <line x1="320" y1="0" x2="320" y2="300" stroke="#bf616a" stroke-width="1.5"/>
+        <circle cx="320" cy="70" r="4" fill="#88c0d0"/><circle cx="320" cy="130" r="4" fill="#ebcb8b"/>
+      </svg>
+      <div class="plot-legend"><span class="lg alt">CTUN.Alt</span><span class="lg dalt">CTUN.DAlt</span><span class="dim">AUTO · cursor 03:12.480 · Alt 42.6 m</span></div>
+      <p class="screen-caption">SpeedLOG: curvas do log DataFlash com cursor sincronizado, sombreamento por modo de voo e zoom por arrasto.</p>
+    </div>
+
+    <div class="screen" id="screen-inspector">
+      <table class="screen-table mono-table">
+        <thead><tr><th>Mensagem</th><th>SYS</th><th>COMP</th><th>Hz</th><th>Últimos valores</th></tr></thead>
+        <tbody>
+          <tr><td>HEARTBEAT</td><td>1</td><td>1</td><td>1.0</td><td>type=QUADROTOR · mode=LOITER · armed</td></tr>
+          <tr><td>GLOBAL_POSITION_INT</td><td>1</td><td>1</td><td>10.0</td><td>lat=-205386000 · alt=42600 · hdg=12800</td></tr>
+          <tr><td>SYS_STATUS</td><td>1</td><td>1</td><td>2.0</td><td>voltage=49800 mV · current=2130 cA</td></tr>
+          <tr><td>GPS_RAW_INT</td><td>1</td><td>1</td><td>5.0</td><td>fix=3 · sats=17 · eph=70</td></tr>
+          <tr><td>ATTITUDE</td><td>1</td><td>1</td><td>25.0</td><td>roll=0.021 · pitch=-0.034 · yaw=2.234</td></tr>
+          <tr><td>STATUSTEXT</td><td>1</td><td>1</td><td>—</td><td>“PreArm: OK”</td></tr>
+        </tbody>
+      </table>
+      <p class="screen-caption">MAVLink Inspector: cada mensagem do enlace, sua taxa e os valores decodificados.</p>
+    </div>
+    <p class="dim small">As telas acima são recriações para ilustrar o uso com telemetria. Os prints reais de cada aba, capturados do programa, estão na página <a href="como-usar.html">Como usar</a>.</p>
+  </section>
+
+  <!-- ============ CONEXÃO ============ -->
+  <section id="conexao" class="section">
+    <p class="kicker">Conexão</p>
+    <h2>Do cabo USB ao simulador, sem trocar de programa</h2>
+    <div class="connect-grid">
+      <article><h3>Serial / USB</h3><p>Direto na controladora, Cube Orange e afins, para bancada e configuração.</p></article>
+      <article><h3>TCP · UDP · WebSocket</h3><p>Telemetria pela rede: rádio IP, companion computer ou enlace remoto.</p></article>
+      <article><h3>Replay (log)</h3><p>Um <code>.BIN</code> vira um voo de novo na tela, para estudar o que aconteceu.</p></article>
+      <article><h3>Sem veículo</h3><p>Replay e SpeedLOG funcionam offline, só com o arquivo de log — para estudar o voo depois, em qualquer lugar.</p></article>
+    </div>
+    <p class="section-lead">Vários veículos e componentes no mesmo enlace? O seletor lista cada SYSID — <code>1-1 QUADROTOR</code>, <code>1-154 GIMBAL</code> — e avisa quando há mais de um.</p>
+  </section>
+
+  <!-- ============ CÓDIGO ============ -->
+  <section class="section">
+    <p class="kicker">Código aberto</p>
+    <h2>Rust no núcleo, React na tela</h2>
+    <p class="section-lead">O protocolo MAVLink, os transportes, o estado do veículo, missões, MAVFTP e DroneCAN vivem em crates Rust independentes; o Tauri 2 faz a ponte e o React só apresenta. Licença GPLv3, como o Mission Planner do qual ele descende.</p>
+    <pre class="code"><code>git clone https://github.com/Humerlok/Rust-Control-Station.git
+cd Rust-Control-Station/rust
+cargo test --workspace
+cd desktop/ui &amp;&amp; npm ci &amp;&amp; npm run tauri</code></pre>
+    <div class="cta-row">
+      <a class="btn primary" href="https://github.com/Humerlok/Rust-Control-Station" target="_blank" rel="noopener">Repositório no GitHub</a>
+      <a class="btn ghost" href="download.html">Ir para os downloads</a>
+      <a class="btn ghost" href="como-usar.html">Como usar, aba por aba</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#2e3440"/><g fill="none" stroke="#88c0d0" stroke-width="6"><circle cx="27" cy="27" r="15"/><circle cx="73" cy="27" r="15"/><circle cx="27" cy="73" r="15"/><circle cx="73" cy="73" r="15"/></g><g stroke="#88c0d0" stroke-width="6"><line x1="37" y1="37" x2="46" y2="46"/><line x1="63" y1="37" x2="54" y2="46"/><line x1="37" y1="63" x2="46" y2="54"/><line x1="63" y1="63" x2="54" y2="54"/></g><rect x="38" y="38" width="24" height="24" rx="6" fill="#eceff4"/><path d="M50 43 L57 57 L50 53 L43 57 Z" fill="#bf616a"/></svg>
+  <p>Rust Control Station — estação de controle para ArduPilot, em Rust. Tema Nordic (paleta Nord). GPLv3.</p>
+  <p class="dim">Projeto de <a href="https://github.com/Humerlok" target="_blank" rel="noopener">Renan Mandelo Oliveira</a> · Não afiliado ao ArduPilot. ArduPilot e Mission Planner são marcas dos seus respectivos projetos.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
