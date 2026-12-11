@@ -10,6 +10,7 @@ import type {
   CalibrationKind,
   CalibrationState,
   ConnectionConfig,
+  DeviceInfo,
   DroneCanState,
   BoardInfo,
   BoardSummary,
@@ -20,6 +21,8 @@ import type {
   LoadedFirmware,
   FtpProgress,
   InspectorSnapshot,
+  JoystickConfig,
+  JoystickState,
   FieldInfo,
   LinkInfo,
   MissionCommandInfo,
@@ -116,6 +119,21 @@ export interface Backend {
   /** Streams ESC telemetry while the screen is open. */
   motorWatchEsc(enabled: boolean): Promise<void>;
   motorStatus(): Promise<MotorTestState>;
+  /** Joysticks the PC sees, with the raw codes of their axes and buttons. */
+  joystickDevices(): Promise<DeviceInfo[]>;
+  joystickStatus(): Promise<JoystickState>;
+  /** Starts sending the joystick to the vehicle; rejects with the refusal text (no vehicle, no joystick, replay). */
+  joystickStart(config: JoystickConfig): Promise<void>;
+  /** Applies a changed config to a running joystick. */
+  joystickUpdate(config: JoystickConfig): Promise<void>;
+  /** Stops and releases the override. */
+  joystickStop(): Promise<void>;
+  /** Streams live axes and buttons of `device` while the setup pop-up is open (axis/button detection, output bars). */
+  joystickWatch(enabled: boolean, device: string | null): Promise<void>;
+  /** Native "save" dialog for the profile JSON; the path, or null when cancelled. */
+  joystickSaveProfile(json: string): Promise<string | null>;
+  /** Native "open" dialog; the text of the chosen profile, or null when cancelled. */
+  joystickLoadProfile(): Promise<string | null>;
   /** Relays a CAN bus of the autopilot (1 or 2) and speaks DroneCAN on it. */
   dronecanStart(bus: number): Promise<string>;
   dronecanStop(): Promise<string>;
@@ -199,6 +217,7 @@ export interface Backend {
   onParamsProgress(cb: (p: ParamsProgress) => void): Promise<Unlisten>;
   onCalibration(cb: (c: CalibrationState) => void): Promise<Unlisten>;
   onMotorTest(cb: (s: MotorTestState) => void): Promise<Unlisten>;
+  onJoystick(cb: (s: JoystickState) => void): Promise<Unlisten>;
   onDroneCan(cb: (s: DroneCanState) => void): Promise<Unlisten>;
   onDroneCanInspector(cb: (s: InspectorSnapshot) => void): Promise<Unlisten>;
   onInspector(cb: (s: InspectorSnapshot) => void): Promise<Unlisten>;
@@ -284,6 +303,14 @@ const tauriBackend: Backend = {
   motorSetSpin: (which, percent) => invoke("motor_set_spin", { which, percent }),
   motorWatchEsc: (enabled) => invoke("motor_watch_esc", { enabled }),
   motorStatus: () => invoke("motor_status"),
+  joystickDevices: () => invoke("joystick_devices"),
+  joystickStatus: () => invoke("joystick_status"),
+  joystickStart: (config) => invoke("joystick_start", { config }),
+  joystickUpdate: (config) => invoke("joystick_update", { config }),
+  joystickStop: () => invoke("joystick_stop"),
+  joystickWatch: (enabled, device) => invoke("joystick_watch", { enabled, device }),
+  joystickSaveProfile: (json) => invoke("joystick_save_profile", { json }),
+  joystickLoadProfile: () => invoke("joystick_load_profile"),
   dronecanStart: (bus) => invoke("dronecan_start", { bus }),
   dronecanStop: () => invoke("dronecan_stop"),
   dronecanStatus: () => invoke("dronecan_status"),
@@ -346,6 +373,7 @@ const tauriBackend: Backend = {
   onParamsProgress: subscribe<ParamsProgress>("params-progress"),
   onCalibration: subscribe<CalibrationState>("calibration"),
   onMotorTest: subscribe<MotorTestState>("motor-test"),
+  onJoystick: subscribe<JoystickState>("joystick"),
   onDroneCan: subscribe<DroneCanState>("dronecan"),
   onDroneCanInspector: subscribe<InspectorSnapshot>("dronecan-inspector"),
   onInspector: subscribe<InspectorSnapshot>("inspector"),

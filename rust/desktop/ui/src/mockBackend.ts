@@ -18,6 +18,7 @@ import { createSpeedLogMock } from "./mockSpeedLog";
 import { createFtpMock } from "./mockFtp";
 import { createMissionMock } from "./mockMission";
 import { createDroneCanMock } from "./mockDroneCan";
+import { createJoystickMock } from "./mockJoystick";
 import { createMotorMock } from "./mockMotor";
 import { createParamsCalibrationMock } from "./mockParamsCalibration";
 import { createReplayMock, MOCK_LOG_PATH } from "./mockReplay";
@@ -349,6 +350,7 @@ export function createMockBackend(): Backend {
     ...dronecan,
     ...replay,
     ...createMotorMock({ isConnected: () => connected, isArmed: () => armed, emitStatus }),
+    ...createJoystickMock({ isConnected: () => connected }),
     ...createInspectorMock(),
     ...createMissionMock(),
     ...createFtpMock(),

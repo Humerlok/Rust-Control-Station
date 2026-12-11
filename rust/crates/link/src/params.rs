@@ -248,6 +248,17 @@ impl ParamService {
         self.state().table.sorted()
     }
 
+    /// One downloaded parameter of the selected vehicle; `None` when it was not downloaded yet or
+    /// the table belongs to another vehicle (so another vehicle's RC ranges are never used).
+    pub fn value(&self, name: &str) -> Option<f64> {
+        let (selected, _) = self.inner.link.selected_vehicle().ok()?;
+        let state = self.state();
+        if state.vehicle != Some(selected) {
+            return None;
+        }
+        state.table.get(name).map(|param| param.value)
+    }
+
     pub fn format_file(&self) -> String {
         format_param_file(&self.list())
     }

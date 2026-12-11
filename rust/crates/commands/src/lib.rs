@@ -10,8 +10,8 @@
 use control_station_ardupilot_meta::VehicleType;
 use control_station_mavlink::{
     dialect::{
-        MavCmd, MavDataStream, MavFrame, COMMAND_INT_DATA, COMMAND_LONG_DATA,
-        MISSION_SET_CURRENT_DATA, REQUEST_DATA_STREAM_DATA,
+        MavCmd, MavDataStream, MavFrame, COMMAND_INT_DATA, COMMAND_LONG_DATA, MANUAL_CONTROL_DATA,
+        MISSION_SET_CURRENT_DATA, RC_CHANNELS_OVERRIDE_DATA, REQUEST_DATA_STREAM_DATA,
     },
     MavMessage,
 };
@@ -177,6 +177,154 @@ pub fn motor_test(
             0.0, // MOTOR_TEST_ORDER_DEFAULT: motor numbers follow the test order (A, B, C...)
             0.0,
         ],
+    )
+}
+
+/// `MAV_MOUNT_MODE_MAVLINK_TARGETING`: the gimbal follows the angles of `DO_MOUNT_CONTROL`.
+const MOUNT_MODE_MAVLINK_TARGETING: f32 = 2.0;
+
+/// `RC_CHANNELS_OVERRIDE` with the 18 wire values as they go in the message. The semantics differ
+/// between the first eight channels and the rest (common.xml):
+///
+/// * channels 1-8: `0` hands the channel back to the radio and `65535` (`UINT16_MAX`) ignores the
+///   field (the radio keeps the channel);
+/// * channels 9-18: `0` and `65535` both ignore the field, and `65534` releases the channel.
+///
+/// The message's `Default` is all zeros, which would release channels 1-8, so callers must fill
+/// every channel they do not mean to control with the "ignore" value of its group.
+pub fn rc_channels_override(target: VehicleId, channels: [u16; 18]) -> MavMessage {
+    MavMessage::RC_CHANNELS_OVERRIDE(RC_CHANNELS_OVERRIDE_DATA {
+        target_system: target.system_id,
+        target_component: target.component_id,
+        chan1_raw: channels[0],
+        chan2_raw: channels[1],
+        chan3_raw: channels[2],
+        chan4_raw: channels[3],
+        chan5_raw: channels[4],
+        chan6_raw: channels[5],
+        chan7_raw: channels[6],
+        chan8_raw: channels[7],
+        chan9_raw: channels[8],
+        chan10_raw: channels[9],
+        chan11_raw: channels[10],
+        chan12_raw: channels[11],
+        chan13_raw: channels[12],
+        chan14_raw: channels[13],
+        chan15_raw: channels[14],
+        chan16_raw: channels[15],
+        chan17_raw: channels[16],
+        chan18_raw: channels[17],
+    })
+}
+
+/// The override that gives every channel back to the radio: `0` on channels 1-8 and `65534` on
+/// 9-18 (see [`rc_channels_override`]).
+pub fn rc_channels_release(target: VehicleId) -> MavMessage {
+    let mut channels = [0u16; 18];
+    channels[8..].fill(u16::MAX - 1);
+    rc_channels_override(target, channels)
+}
+
+/// `MANUAL_CONTROL`. `target` is the system id (not the component id); `x`, `y`, `z`, `r` are
+/// -1000..1000 and `i16::MAX` marks an axis that carries no value; `buttons` is the pressed
+/// bitmask of buttons 0-15.
+pub fn manual_control(target: u8, x: i16, y: i16, z: i16, r: i16, buttons: u16) -> MavMessage {
+    MavMessage::MANUAL_CONTROL(MANUAL_CONTROL_DATA {
+        target,
+        x,
+        y,
+        z,
+        r,
+        buttons,
+        ..Default::default()
+    })
+}
+
+/// The `MANUAL_CONTROL` that drops control: every axis invalid and no button pressed.
+pub fn manual_control_neutral(target: u8) -> MavMessage {
+    manual_control(target, i16::MAX, i16::MAX, i16::MAX, i16::MAX, 0)
+}
+
+/// `MAV_CMD_DO_SET_RELAY`: relay number (starts at 0 in ArduPilot) on or off.
+pub fn do_set_relay(target: VehicleId, relay: f32, on: bool) -> MavMessage {
+    command_long(
+        target,
+        MavCmd::MAV_CMD_DO_SET_RELAY,
+        [relay, if on { 1.0 } else { 0.0 }, 0.0, 0.0, 0.0, 0.0, 0.0],
+    )
+}
+
+/// `MAV_CMD_DO_REPEAT_RELAY`: toggle `relay` `count` times, `cycle_s` seconds apart.
+pub fn do_repeat_relay(target: VehicleId, relay: f32, count: f32, cycle_s: f32) -> MavMessage {
+    command_long(
+        target,
+        MavCmd::MAV_CMD_DO_REPEAT_RELAY,
+        [relay, count, cycle_s, 0.0, 0.0, 0.0, 0.0],
+    )
+}
+
+/// `MAV_CMD_DO_SET_SERVO`: servo output number and PWM in microseconds.
+pub fn do_set_servo(target: VehicleId, servo: f32, pwm: f32) -> MavMessage {
+    command_long(
+        target,
+        MavCmd::MAV_CMD_DO_SET_SERVO,
+        [servo, pwm, 0.0, 0.0, 0.0, 0.0, 0.0],
+    )
+}
+
+/// `MAV_CMD_DO_REPEAT_SERVO`: move `servo` to `pwm` and back `count` times, `cycle_s` seconds
+/// per cycle.
+pub fn do_repeat_servo(
+    target: VehicleId,
+    servo: f32,
+    pwm: f32,
+    count: f32,
+    cycle_s: f32,
+) -> MavMessage {
+    command_long(
+        target,
+        MavCmd::MAV_CMD_DO_REPEAT_SERVO,
+        [servo, pwm, count, cycle_s, 0.0, 0.0, 0.0],
+    )
+}
+
+/// `MAV_CMD_DO_DIGICAM_CONTROL` with only the "shoot" parameter set (what the legacy button does).
+pub fn do_digicam_control(target: VehicleId) -> MavMessage {
+    command_long(
+        target,
+        MavCmd::MAV_CMD_DO_DIGICAM_CONTROL,
+        [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0],
+    )
+}
+
+/// `MAV_CMD_DO_MOUNT_CONTROL` in `MAVLINK_TARGETING` mode: gimbal angles in degrees.
+pub fn do_mount_control(target: VehicleId, pitch: f32, roll: f32, yaw: f32) -> MavMessage {
+    command_long(
+        target,
+        MavCmd::MAV_CMD_DO_MOUNT_CONTROL,
+        [
+            pitch,
+            roll,
+            yaw,
+            0.0,
+            0.0,
+            0.0,
+            MOUNT_MODE_MAVLINK_TARGETING,
+        ],
+    )
+}
+
+/// `MAV_CMD_DO_SET_ROI` (COMMAND_INT): point the gimbal at a location. `alt_m` is above mean sea
+/// level.
+pub fn do_set_roi(target: VehicleId, lat: f64, lon: f64, alt_m: f32) -> MavMessage {
+    command_int_global(
+        target,
+        MavCmd::MAV_CMD_DO_SET_ROI,
+        MavFrame::MAV_FRAME_GLOBAL,
+        [0.0; 4],
+        lat,
+        lon,
+        alt_m,
     )
 }
 
@@ -446,6 +594,122 @@ mod tests {
         };
         assert_eq!(rate_of(MavDataStream::MAV_DATA_STREAM_EXTRA1), Some(10));
         assert_eq!(rate_of(MavDataStream::MAV_DATA_STREAM_POSITION), Some(3));
+    }
+
+    fn override_of(msg: &MavMessage) -> &RC_CHANNELS_OVERRIDE_DATA {
+        match msg {
+            MavMessage::RC_CHANNELS_OVERRIDE(o) => o,
+            other => panic!("expected RC_CHANNELS_OVERRIDE, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn rc_override_carries_every_channel_and_the_target() {
+        let mut channels = [65_535u16; 18];
+        channels[0] = 1500;
+        channels[7] = 1800;
+        channels[8..].fill(0);
+        channels[17] = 1234;
+        let msg = rc_channels_override(TARGET, channels);
+        let o = override_of(&msg);
+        assert_eq!((o.target_system, o.target_component), (1, 1));
+        assert_eq!(
+            (o.chan1_raw, o.chan2_raw, o.chan8_raw),
+            (1500, 65_535, 1800)
+        );
+        assert_eq!((o.chan9_raw, o.chan17_raw, o.chan18_raw), (0, 0, 1234));
+    }
+
+    #[test]
+    fn rc_release_is_zero_on_1_to_8_and_65534_on_9_to_18() {
+        let msg = rc_channels_release(TARGET);
+        let o = override_of(&msg);
+        for first in [o.chan1_raw, o.chan4_raw, o.chan8_raw] {
+            assert_eq!(first, 0);
+        }
+        for rest in [o.chan9_raw, o.chan12_raw, o.chan18_raw] {
+            assert_eq!(rest, 65_534);
+        }
+    }
+
+    #[test]
+    fn manual_control_targets_the_system_and_neutral_drops_every_axis() {
+        match manual_control(7, 500, -1000, 750, 0, 0b101) {
+            MavMessage::MANUAL_CONTROL(m) => {
+                assert_eq!(
+                    (m.target, m.x, m.y, m.z, m.r, m.buttons),
+                    (7, 500, -1000, 750, 0, 5)
+                );
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+        match manual_control_neutral(7) {
+            MavMessage::MANUAL_CONTROL(m) => {
+                assert_eq!(
+                    (m.x, m.y, m.z, m.r, m.buttons),
+                    (i16::MAX, i16::MAX, i16::MAX, i16::MAX, 0)
+                );
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+    }
+
+    #[test]
+    fn relay_and_servo_builders_pack_their_parameters() {
+        let on = do_set_relay(TARGET, 2.0, true);
+        let off = do_set_relay(TARGET, 2.0, false);
+        assert_eq!(long(&on).command, MavCmd::MAV_CMD_DO_SET_RELAY);
+        assert_eq!((long(&on).param1, long(&on).param2), (2.0, 1.0));
+        assert_eq!(long(&off).param2, 0.0);
+        let repeat = do_repeat_relay(TARGET, 1.0, 3.0, 2.5);
+        assert_eq!(long(&repeat).command, MavCmd::MAV_CMD_DO_REPEAT_RELAY);
+        assert_eq!(
+            (
+                long(&repeat).param1,
+                long(&repeat).param2,
+                long(&repeat).param3
+            ),
+            (1.0, 3.0, 2.5)
+        );
+        let servo = do_set_servo(TARGET, 9.0, 1900.0);
+        assert_eq!(long(&servo).command, MavCmd::MAV_CMD_DO_SET_SERVO);
+        assert_eq!((long(&servo).param1, long(&servo).param2), (9.0, 1900.0));
+        let repeat = do_repeat_servo(TARGET, 9.0, 1900.0, 4.0, 0.5);
+        assert_eq!(long(&repeat).command, MavCmd::MAV_CMD_DO_REPEAT_SERVO);
+        assert_eq!(
+            (
+                long(&repeat).param1,
+                long(&repeat).param2,
+                long(&repeat).param3,
+                long(&repeat).param4
+            ),
+            (9.0, 1900.0, 4.0, 0.5)
+        );
+    }
+
+    #[test]
+    fn camera_and_gimbal_builders_pack_their_parameters() {
+        let shot = do_digicam_control(TARGET);
+        assert_eq!(long(&shot).command, MavCmd::MAV_CMD_DO_DIGICAM_CONTROL);
+        assert_eq!(long(&shot).param5, 1.0);
+        let mount = do_mount_control(TARGET, -45.0, 0.0, 90.0);
+        assert_eq!(long(&mount).command, MavCmd::MAV_CMD_DO_MOUNT_CONTROL);
+        assert_eq!(
+            (
+                long(&mount).param1,
+                long(&mount).param2,
+                long(&mount).param3,
+                long(&mount).param7
+            ),
+            (-45.0, 0.0, 90.0, 2.0)
+        );
+        match do_set_roi(TARGET, -23.5, 46.25, 700.0) {
+            MavMessage::COMMAND_INT(c) => {
+                assert_eq!(c.command, MavCmd::MAV_CMD_DO_SET_ROI);
+                assert_eq!((c.x, c.y, c.z), (-235_000_000, 462_500_000, 700.0));
+            }
+            other => panic!("unexpected {other:?}"),
+        }
     }
 
     #[test]
