@@ -60,7 +60,7 @@ async function loadLatestRelease() {
   try {
     const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=5`, {
       headers: { Accept: "application/vnd.github+json" },
-    });
+    },{cache:'no-store'});
     if (!res.ok) throw new Error(`GitHub API ${res.status}`);
     const releases = await res.json();
     const rel = releases.find((r) => !r.draft);

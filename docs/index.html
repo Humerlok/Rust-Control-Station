@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rust Control Station — Ground control station for ArduPilot drones</title>
-<meta name="description" content="Ground control station for ArduPilot drones: live flight data, mission planning, setup, calibration, DroneCAN, firmware, parameters and log analysis with SpeedLOG.">
+<meta name="description" content="Ground control station for ArduPilot drones: live flight data, mission planning, setup, calibration, DroneCAN, firmware, parameters and log analysis with SpeedLOG and a built-in SITL simulator.">
 <meta property="og:title" content="Rust Control Station">
 <meta property="og:description" content="Ground control station for ArduPilot drones: live flight data, mission planning, setup, calibration, DroneCAN, firmware, parameters and log analysis with SpeedLOG.">
 <meta property="og:type" content="website">
@@ -32,7 +32,7 @@
       <ul class="transport-chips"><li>Serial / USB</li><li>TCP</li><li>UDP</li><li>WebSocket</li><li>Log replay</li></ul>
       <p class="hero-note">No drone on the bench? Replay a recorded flight from its <code>.BIN</code> log.</p>
     </div>
-    <figure class="hero-shot"><img src="assets/flight-data.webp" alt="Flight Data"><figcaption>Flight Data, ready to connect.</figcaption></figure>
+    <figure class="hero-shot"><img src="assets/hero-mapa.webp" alt="Flight Data with satellite map, HUD and telemetry"><figcaption>Flight Data replaying a recorded flight: satellite map, HUD and live telemetry.</figcaption></figure>
   </section>
 
   <div class="beta-warning"><h3>⚠ Still in beta</h3><p>Rust Control Station has been tested on a real drone, but only with <strong>CubePilot Cube Orange</strong> and <strong>Cube Orange+</strong> flight controllers. On other boards, validate every function on the bench before flying. <a href="download.html">Read the full note on the downloads page</a>.</p></div>
@@ -44,23 +44,29 @@
 
   <section class="feature">
       <div class="feature-copy"><p class="kicker">Flight Data</p><h2>Watch the flight, live.</h2><p>Map, HUD, battery, GPS and alerts in real time, connected straight to your drone. Arm, change modes and command the aircraft without leaving the screen.</p></div>
-      <figure><img src="assets/flight-data.webp" alt="Flight Data"></figure>
+      <figure><img src="assets/ilustracao-flight-data.webp" alt="Drone in flight with its track over the terrain"></figure>
     </section><section class="feature flip">
       <div class="feature-copy"><p class="kicker">Flight Plan</p><h2>Plan the flight before it happens.</h2><p>Draw the mission on the map, set waypoints, fence and rally points, then write it to the vehicle in one click.</p></div>
-      <figure><img src="assets/flight-plan.webp" alt="Flight Plan"></figure>
+      <figure><img src="assets/ilustracao-flight-plan.webp" alt="Planned mission with waypoints and geofence on a map"></figure>
     </section>
 
   <section class="section">
     <p class="kicker">Setup &amp; Config</p><h2>The whole bench, in one place.</h2>
     <p class="section-lead">Everything you do before takeoff, without switching programs:</p>
-    <figure class="wide-shot"><img src="assets/parameters.webp" alt="Parameters"></figure>
+    <figure class="wide-shot"><img src="assets/parametros.webp" alt="Parameters screen with descriptions, units and ranges"></figure>
     <div class="cards"><article><h3>Calibration</h3><p>Accelerometer, compass, radio, ESC and more, guided step by step.</p></article><article><h3>DroneCAN</h3><p>See every node on the CAN bus, edit its parameters, update its firmware.</p></article><article><h3>Firmware</h3><p>Flash ArduPilot onto the board.</p></article><article><h3>Parameters</h3><p>Every parameter with a detailed description, units and valid range — plus backup and compare.</p></article><article><h3>Motor Test</h3><p>Spin each motor, check order, direction and RPM.</p></article><article><h3>MAVFTP &amp; Inspector</h3><p>Files on the vehicle and every MAVLink message, live.</p></article></div>
   </section>
 
   <section class="feature speedlog-feature">
     <div class="feature-copy"><p class="kicker">Included tool</p><h2>SpeedLOG: read the story the log tells.</h2><p>A full log analyzer built in. Download the log straight from your drone, plot any field, zoom into the moment that matters and see modes, messages and parameters — in English or Portuguese, offline.</p></div>
-    <figure><img src="assets/speedlog.webp" alt="SpeedLOG"></figure>
+    <figure><img src="assets/speedlog-plot.webp" alt="SpeedLOG plotting roll and battery current with flight modes"></figure>
   </section>
+
+  <section class="feature flip">
+    <div class="feature-copy"><p class="kicker">Included tool</p><h2>Simulator: fly it here before you fly it out there.</h2><p>A full SITL simulator inside the program. Pick the frame and the vehicle model, set the takeoff point on the map, add wind and GPS conditions — then, while it flies, inject failures: motor out, GPS loss and jamming, compass, barometer and IMU faults, vibration. Break it in simulation so it doesn't break in the field.</p></div>
+    <figure><img src="assets/ilustracao-simulador.webp" alt="Drone inside a simulation dome"></figure>
+  </section>
+  <figure class="wide-shot"><img src="assets/simulador-falhas.webp" alt="Simulator failure injection panel"></figure>
 
   <section class="section">
     <h2>Connects the way you work</h2>
