@@ -662,6 +662,11 @@ impl SitlService {
             let control =
                 sitl::find_control(id).ok_or_else(|| SitlError::UnknownControl(id.clone()))?;
             boot.extend(control.params.iter().map(|name| (name.to_string(), *value)));
+            boot.extend(
+                sitl::companion_params(id, *value)
+                    .into_iter()
+                    .map(|(name, v)| (name.to_owned(), v)),
+            );
         }
         let sim_file = defaults_dir.join("rcs-sim.parm");
         std::fs::write(&sim_file, sitl::param_file(&boot)).map_err(io)?;
@@ -1092,6 +1097,11 @@ impl SitlService {
         if !name.starts_with("SIM_") || name.len() > 16 {
             return Err(SitlError::NotSimParam(name.to_owned()));
         }
+        self.write_param(name, value).await
+    }
+
+    /// PARAM_SET with the echo checked. Callers decide which names are allowed.
+    async fn write_param(&self, name: &str, value: f64) -> Result<f64, SitlError> {
         if self.status().state != SitlState::Running {
             return Err(SitlError::NotRunning);
         }
@@ -1121,7 +1131,9 @@ impl SitlService {
                                 let echoed = f64::from(p.param_value);
                                 self.update(|s| {
                                     s.values.insert(name.to_owned(), echoed);
-                                    if !s.available.iter().any(|n| n == name) {
+                                    if name.starts_with("SIM_")
+                                        && !s.available.iter().any(|n| n == name)
+                                    {
                                         s.available.push(name.to_owned());
                                         s.available.sort();
                                     }
@@ -1161,6 +1173,12 @@ impl SitlService {
                 .is_some_and(|v| (v - value).abs() < 1e-6);
             if !(only_changes && same) {
                 self.set_param(name, value).await?;
+            }
+        }
+        // The autopilot's own copies of a setting; a vehicle without one is not an error.
+        for (name, companion) in sitl::companion_params(id, value) {
+            if let Err(error) = self.write_param(name, companion).await {
+                Self::push_log(&self.inner, format!("[RCS] {name}: {error}"));
             }
         }
         Ok(())

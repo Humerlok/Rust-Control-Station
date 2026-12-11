@@ -12,8 +12,8 @@ pub use catalog::{
     cache_folder, linux_builds, windows_builds, BuildFile, BuildKind, SitlBuild, SitlPlatform,
 };
 pub use controls::{
-    all_params, controls, failures, find_control, find_failure, ControlGroup, ControlKind, Failure,
-    FailureKind, FailureVariant, SimControl, ENGINE_THRUST_PARAM,
+    all_params, companion_params, controls, failures, find_control, find_failure, ControlGroup,
+    ControlKind, Failure, FailureKind, FailureVariant, SimControl, ENGINE_THRUST_PARAM,
 };
 pub use frames::{default_param_file, find_frame, frames, Frame, FrameGroup, FrameMotor};
 pub use launch::{home_params, param_file, Home, LaunchError, LaunchSpec, BASE_TCP_PORT};

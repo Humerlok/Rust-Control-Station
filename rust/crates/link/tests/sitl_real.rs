@@ -48,7 +48,10 @@ async fn real_sitl_starts_takes_settings_and_failures_and_stops() {
         },
         speedup: 1.0,
         wipe: true,
-        settings: BTreeMap::from([("wind_speed".to_owned(), 3.0)]),
+        settings: BTreeMap::from([
+            ("wind_speed".to_owned(), 3.0),
+            ("batt_capacity".to_owned(), 5.0),
+        ]),
     };
 
     let started = service.start(request).await;
@@ -89,6 +92,16 @@ async fn real_sitl_starts_takes_settings_and_failures_and_stops() {
     }
     let status = service.status();
     eprintln!("{} SIM_ parameters available", status.available.len());
+
+    // The capacity reaches both the simulated pack and the autopilot (its remaining % uses mAh).
+    for _ in 0..100 {
+        if service.status().values.get("BATT_CAPACITY") == Some(&5000.0) {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    assert_eq!(service.status().values["SIM_BATT_CAP_AH"], 5.0);
+    assert_eq!(service.status().values["BATT_CAPACITY"], 5000.0);
 
     service.set_control("wind_speed", 6.0).await.expect("wind");
     assert_eq!(service.status().values["SIM_WIND_SPD"], 6.0);

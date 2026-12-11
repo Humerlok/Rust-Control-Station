@@ -61,6 +61,8 @@ does not shrink; the page scrolls).
 
 **Linux x86_64 (WSL2 Fedora, 2026-12-11):** `cargo test --workspace` passes and `tests/sitl_real.rs` with `SITL_E2E=stable SITL_E2E_FRAME=octa-quad` and the DLV3 model passes (Stable 4.7.3: download, start, 48 SIM_ params, wind, motor failure, stop). Found and fixed: the Linux SITL 4.7.3 panics with "<path> failed to load" for any **absolute** model path (even `{"num_motors": 8}` in `/tmp`) but loads a name relative to its working folder; the Windows build accepts both. `start` now copies the model to `run/instance0/model.json` on every start and passes `-M frame:model.json` (covered by `the_model_is_staged_in_the_working_folder_and_passed_by_name`; rechecked with the real Windows SITL). The Jetson run above had no model, so it never hit this.
 
+**Battery (2026-12-11, user report: the voltage never dropped):** SITL treats `SIM_BATT_CAP_AH` <= 0 as an unlimited pack, so the voltage stays at `SIM_BATT_VOLTAGE` (only the small `refBatRes` x current sag moves it). The page showed 10 Ah but only sends settings that differ from the control default, so frames without a model never got a capacity. The Capacity default is now 0 with a text saying so, and a capacity also writes the autopilot's `BATT_CAPACITY` (mAh, `sitl::companion_params`) at boot and live, so the remaining % follows. Models with a battery set both themselves. Checked: fake-simulator test and `sitl_real` (Quad X, 5 Ah echoed on both parameters); a full flight watching the voltage fall was not done.
+
 **Not verified yet:**
 - Desktop app on Linux x86_64 (the simulator itself ran, see above; the UI did not).
 - A 64-bit ARM computer without AArch32 (the hint text is unit-tested, the real failure was not seen).

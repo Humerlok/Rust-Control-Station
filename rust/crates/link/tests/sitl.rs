@@ -78,7 +78,10 @@ fn request(binary: &Path) -> SitlStartRequest {
         },
         speedup: 1.0,
         wipe: true,
-        settings: BTreeMap::from([("wind_speed".to_owned(), 7.0)]),
+        settings: BTreeMap::from([
+            ("wind_speed".to_owned(), 7.0),
+            ("batt_capacity".to_owned(), 20.0),
+        ]),
     }
 }
 
@@ -110,6 +113,9 @@ async fn starts_connects_applies_settings_and_failures_then_stops() {
     let defaults = dir.join("run").join("defaults");
     let sim = std::fs::read_to_string(defaults.join("rcs-sim.parm")).unwrap();
     assert!(sim.contains("SIM_WIND_SPD 7"), "{sim}");
+    // A pack capacity is also the autopilot's (mAh), so its remaining % moves with the simulated pack.
+    assert!(sim.contains("SIM_BATT_CAP_AH 20"), "{sim}");
+    assert!(sim.contains("BATT_CAPACITY 20000"), "{sim}");
     assert!(sim.contains("SIM_OPOS_LAT -15.78"), "{sim}");
     assert!(defaults.join("copter-octaquad.parm").is_file());
     wait_until("the fake to print its arguments", || {
@@ -128,11 +134,22 @@ async fn starts_connects_applies_settings_and_failures_then_stops() {
     let status = service.status();
     // Every parameter the fake has is found despite its boot stall and short read queue, and
     // nothing else.
-    let mut expected: Vec<String> = fake_params().iter().map(|(n, _)| n.to_string()).collect();
+    let mut expected: Vec<String> = fake_params()
+        .iter()
+        .map(|(n, _)| n.to_string())
+        .filter(|n| n.starts_with("SIM_"))
+        .collect();
     expected.sort();
     assert_eq!(status.available, expected);
     assert!(!status.available.contains(&"SIM_GPS_DISABLE".to_owned()));
 
+    wait_until("the capacity to reach the autopilot", || {
+        service.status().values.get("BATT_CAPACITY") == Some(&20000.0)
+    })
+    .await;
+    service.set_control("batt_capacity", 30.0).await.unwrap();
+    assert_eq!(service.status().values["SIM_BATT_CAP_AH"], 30.0);
+    assert_eq!(service.status().values["BATT_CAPACITY"], 30000.0);
     service.set_control("wind_dir", 270.0).await.unwrap();
     assert_eq!(service.status().values["SIM_WIND_DIR"], 270.0);
     assert!(matches!(
@@ -330,6 +347,8 @@ fn fake_params() -> Vec<(&'static str, f32)> {
         ("SIM_GPS1_ENABLE", 1.0),
         ("SIM_GPS1_NUMSATS", 10.0),
         ("SIM_SPEEDUP", 1.0),
+        // The autopilot's own battery capacity (mAh), not a SIM_ parameter.
+        ("BATT_CAPACITY", 3300.0),
     ];
     for name in control_station_sitl::all_params() {
         if !FAKE_ABSENT.contains(&name) && !params.iter().any(|(n, _)| *n == name) {
