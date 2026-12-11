@@ -2,6 +2,20 @@
 // Busca sempre a release mais nova (inclusive pré-lançamentos beta) e monta os botões de download.
 
 const REPO = "Humerlok/rust-control-station";
+const PT = document.documentElement.lang.startsWith("pt");
+const L = PT ? {
+  latest: "Versão mais nova", pre: " (pré-lançamento beta)", published: "publicada em",
+  notes: "Notas da versão ↗", yours: "seu sistema", locale: "pt-BR",
+  onlyHere: (u) => ` Os instaladores estão na <a href="${u}" target="_blank" rel="noopener">página da release</a>.`,
+  fallback: (u) => `Os instaladores da versão mais nova ficam em <a href="${u}" target="_blank" rel="noopener">Releases no GitHub</a> — baixe o arquivo do seu sistema e da sua arquitetura.`,
+  hero: (v) => `Baixar a versão ${v}`,
+} : {
+  latest: "Latest version", pre: " (beta pre-release)", published: "published on",
+  notes: "Release notes ↗", yours: "your system", locale: "en-GB",
+  onlyHere: (u) => ` The installers are on the <a href="${u}" target="_blank" rel="noopener">release page</a>.`,
+  fallback: (u) => `Installers for the latest version live in <a href="${u}" target="_blank" rel="noopener">Releases on GitHub</a> — download the file for your system and architecture.`,
+  hero: (v) => `Download version ${v}`,
+};
 const RELEASES_URL = `https://github.com/${REPO}/releases`;
 
 // ---------- Abas das telas ----------
@@ -23,7 +37,7 @@ function fmtSize(bytes) {
   return mb >= 1 ? `${mb.toFixed(1).replace(".", ",")} MB` : `${Math.round(bytes / 1024)} KB`;
 }
 function fmtDate(iso) {
-  return new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+  return new Date(iso).toLocaleDateString(L.locale, { day: "numeric", month: "long", year: "numeric" });
 }
 function archOf(name) {
   const n = name.toLowerCase();
@@ -56,10 +70,7 @@ async function loadLatestRelease() {
     const heroVersion = document.getElementById("hero-version");
     if (version && heroVersion) heroVersion.textContent = version + " ";
     if (infoEl) infoEl.innerHTML =
-      `Versão mais nova: <strong>${rel.name || rel.tag_name}</strong>` +
-      (rel.prerelease ? " (pré-lançamento beta)" : "") +
-      `, publicada em ${fmtDate(rel.published_at)}. ` +
-      `<a href="${rel.html_url}" target="_blank" rel="noopener">Notas da versão ↗</a>`;
+      `${L.latest}: <strong>${rel.name || rel.tag_name}</strong>` + (rel.prerelease ? L.pre : "") + `, ${L.published} ${fmtDate(rel.published_at)}. ` + `<a href="${rel.html_url}" target="_blank" rel="noopener">${L.notes}</a>`;
 
     const groups = { Windows: [], Linux: [] };
     for (const a of rel.assets || []) {
@@ -82,7 +93,7 @@ async function loadLatestRelease() {
         link.href = a.browser_download_url;
         link.innerHTML =
           `<span class="file">${a.name}</span>` +
-          (recommended ? `<span class="tag">seu sistema</span>` : "") +
+          (recommended ? `<span class="tag">${L.yours}</span>` : "") +
           `<span class="meta">${arch ? arch + " · " : ""}${fmtSize(a.size)} ↓</span>`;
         box.appendChild(link);
       }
@@ -90,16 +101,13 @@ async function loadLatestRelease() {
     }
 
     if (groupsEl && infoEl && !groupsEl.children.length) {
-      infoEl.innerHTML += ` Os instaladores estão na <a href="${rel.html_url}" target="_blank" rel="noopener">página da release</a>.`;
+      infoEl.innerHTML += L.onlyHere(rel.html_url);
     }
     const heroBtn = document.getElementById("hero-download");
-    if (version && heroBtn) heroBtn.textContent = `Baixar a versão ${version}`;
+    if (version && heroBtn) heroBtn.textContent = L.hero(version);
   } catch (err) {
     // Sem API (limite de taxa, offline): a página continua útil com o link direto.
-    if (infoEl) infoEl.innerHTML =
-      `Os instaladores da versão mais nova ficam em ` +
-      `<a href="${RELEASES_URL}" target="_blank" rel="noopener">Releases no GitHub</a> — ` +
-      `baixe o arquivo do seu sistema e da sua arquitetura.`;
+    if (infoEl) infoEl.innerHTML = L.fallback(RELEASES_URL);
   }
 }
 

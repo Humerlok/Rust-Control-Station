@@ -1,72 +1,51 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Downloads — Rust Control Station</title>
-<meta name="description" content="Baixe a versão mais nova do Rust Control Station para Windows e Linux, x86_64 e ARM64.">
+<meta name="description" content="Download the latest Rust Control Station for Windows and Linux, x86_64 and ARM64.">
 <link rel="icon" href="https://raw.githubusercontent.com/Humerlok/rust-control-station/master/rust/desktop/src-tauri/icons/128x128.png">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="index.html">
-    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#2e3440"/><g fill="none" stroke="#88c0d0" stroke-width="6"><circle cx="27" cy="27" r="15"/><circle cx="73" cy="27" r="15"/><circle cx="27" cy="73" r="15"/><circle cx="73" cy="73" r="15"/></g><g stroke="#88c0d0" stroke-width="6"><line x1="37" y1="37" x2="46" y2="46"/><line x1="63" y1="37" x2="54" y2="46"/><line x1="37" y1="63" x2="46" y2="54"/><line x1="63" y1="63" x2="54" y2="54"/></g><rect x="38" y="38" width="24" height="24" rx="6" fill="#eceff4"/><path d="M50 43 L57 57 L50 53 L43 57 Z" fill="#bf616a"/></svg>
-    <span>Rust Control Station</span>
-  </a>
-  <nav>
-    <a href="index.html">Início</a>
-    <a href="como-usar.html">Como usar</a>
-    <a href="download.html" class="active">Downloads</a>
+  <a class="brand" href="index.html"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#2e3440"/><g fill="none" stroke="#88c0d0" stroke-width="6"><circle cx="27" cy="27" r="15"/><circle cx="73" cy="27" r="15"/><circle cx="27" cy="73" r="15"/><circle cx="73" cy="73" r="15"/></g><g stroke="#88c0d0" stroke-width="6"><line x1="37" y1="37" x2="46" y2="46"/><line x1="63" y1="37" x2="54" y2="46"/><line x1="37" y1="63" x2="46" y2="54"/><line x1="63" y1="63" x2="54" y2="54"/></g><rect x="38" y="38" width="24" height="24" rx="6" fill="#eceff4"/><path d="M50 43 L57 57 L50 53 L43 57 Z" fill="#bf616a"/></svg><span>Rust Control Station</span></a>
+  <nav><a href="index.html">Home</a><a href="how-to-use.html">How to use</a><a href="download.html" class="active">Downloads</a>
     <a class="nav-github" href="https://github.com/Humerlok/Rust-Control-Station" target="_blank" rel="noopener">GitHub ↗</a>
+    <span class="lang"><a href="download.html" class="active" title="English">🇬🇧</a><a href="pt/download.html" title="Português">🇧🇷</a></span>
   </nav>
 </header>
 <main>
   <section class="page-hero">
     <p class="kicker">Downloads</p>
-    <h1>Baixe o Rust Control Station</h1>
-    <p class="section-lead" id="release-info">Buscando a release mais recente no GitHub…</p>
+    <h1>Download Rust Control Station</h1>
+    <p class="section-lead" id="release-info">Looking up the latest release on GitHub…</p>
   </section>
-
   <div class="beta-warning" style="margin-bottom:2rem">
-    <h3>⚠ Versão beta — leia antes de voar</h3>
-    <p>O programa ainda está em <strong>beta</strong>. Ele já foi testado em drone real, mas apenas com controladoras <strong>CubePilot Cube Orange</strong> e <strong>Cube Orange+</strong>. Em outras placas, trate cada função como não validada: teste na bancada, sem hélices, antes de confiar um voo a ele. Achou um problema? <a href="https://github.com/Humerlok/Rust-Control-Station/issues" target="_blank" rel="noopener">Abra uma issue</a> com a versão, o sistema, a placa e os passos para reproduzir.</p>
+    <h3>⚠ Beta version — read before you fly</h3>
+    <p>The program is still in <strong>beta</strong>. It has been tested on a real drone, but only with <strong>CubePilot Cube Orange</strong> and <strong>Cube Orange+</strong> flight controllers. On other boards, treat every function as unvalidated: test on the bench, props off, before trusting it with a flight. Found a problem? <a href="https://github.com/Humerlok/Rust-Control-Station/issues" target="_blank" rel="noopener">Open an issue</a> with the version, your system, the board and the steps to reproduce.</p>
   </div>
-
   <div id="asset-groups" class="asset-groups"></div>
-  <p class="dim">Instaladores para Windows (<code>.exe</code>/<code>.msi</code>) e Linux (<code>.deb</code>, <code>.rpm</code>, <code>.AppImage</code>), em <strong>x86_64</strong> (PC comum) e <strong>ARM64</strong> (Raspberry Pi, Jetson, Windows em ARM). O botão marcado como “seu sistema” é o que combina com o computador de onde você está acessando. Versões anteriores ficam em <a href="https://github.com/Humerlok/Rust-Control-Station/releases" target="_blank" rel="noopener">Releases no GitHub</a>.</p>
-
+  <p class="dim">Installers for Windows (<code>.exe</code>/<code>.msi</code>) and Linux (<code>.deb</code>, <code>.rpm</code>, <code>.AppImage</code>), for <strong>x86_64</strong> (regular PCs) and <strong>ARM64</strong> (Raspberry Pi, Jetson, Windows on ARM). The button marked “your system” matches the computer you are visiting from. Older versions live in <a href="https://github.com/Humerlok/Rust-Control-Station/releases" target="_blank" rel="noopener">Releases on GitHub</a>.</p>
   <section class="section">
-    <p class="kicker">Instalação</p>
-    <h2>Depois de baixar</h2>
+    <p class="kicker">Installing</p>
+    <h2>After downloading</h2>
     <div class="install-notes">
-      <article>
-        <h3>Windows</h3>
-        <p>Execute o <code>*-setup.exe</code> (ou o <code>.msi</code>). Como o instalador ainda não é assinado, o SmartScreen avisa “app desconhecido”: clique em <em>Mais informações</em> e depois em <em>Executar assim mesmo</em>. O WebView2 já vem no Windows 10/11 atualizado.</p>
-      </article>
-      <article>
-        <h3>Debian / Ubuntu</h3>
-        <p><code>sudo apt install ./Rust.Control.Station_*.deb</code></p>
-        <p style="margin-top:.6rem">Para conectar por USB, adicione seu usuário ao grupo da serial e faça logout/login: <code>sudo usermod -aG dialout $USER</code></p>
-      </article>
-      <article>
-        <h3>Fedora e outras distros</h3>
-        <p><code>sudo dnf install ./Rust.Control.Station-*.rpm</code> no Fedora (grupo <code>dialout,lock</code> para a serial).</p>
-        <p style="margin-top:.6rem">Nas demais, use o AppImage: <code>chmod +x Rust.Control.Station_*.AppImage</code> e execute o arquivo.</p>
-      </article>
+      <article><h3>Windows</h3><p>Run the <code>*-setup.exe</code> (or the <code>.msi</code>). The installer is not signed yet, so SmartScreen warns about an “unknown app”: click <em>More info</em>, then <em>Run anyway</em>. WebView2 already ships with up-to-date Windows 10/11.</p></article>
+      <article><h3>Debian / Ubuntu</h3><p><code>sudo apt install ./Rust.Control.Station_*.deb</code></p><p style="margin-top:.6rem">To connect over USB, add your user to the serial group and log out/in: <code>sudo usermod -aG dialout $USER</code></p></article>
+      <article><h3>Fedora &amp; other distros</h3><p><code>sudo dnf install ./Rust.Control.Station-*.rpm</code> on Fedora (<code>dialout,lock</code> groups for serial).</p><p style="margin-top:.6rem">Elsewhere, use the AppImage: <code>chmod +x Rust.Control.Station_*.AppImage</code> and run it.</p></article>
     </div>
-    <p class="section-lead">Instalou? O próximo passo é a página <a href="como-usar.html">Como usar</a>, que explica cada aba do programa. Sem drone na bancada, comece pelo modo <strong>Replay (log)</strong> com um arquivo <code>.BIN</code> do ArduPilot.</p>
+    <p class="section-lead">Installed? Next stop is <a href="how-to-use.html">How to use</a>, which explains every tab. No drone on the bench? Start with <strong>Replay (log)</strong> mode and an ArduPilot <code>.BIN</code> file.</p>
     <div class="cta-row">
-      <a class="btn primary" href="como-usar.html">Como usar, aba por aba</a>
-      <a class="btn ghost" href="https://github.com/Humerlok/Rust-Control-Station/releases" target="_blank" rel="noopener">Todas as releases</a>
+      <a class="btn primary" href="how-to-use.html">How to use, tab by tab</a>
+      <a class="btn ghost" href="https://github.com/Humerlok/Rust-Control-Station/releases" target="_blank" rel="noopener">All releases</a>
     </div>
   </section>
 </main>
-
-<footer>
-  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#2e3440"/><g fill="none" stroke="#88c0d0" stroke-width="6"><circle cx="27" cy="27" r="15"/><circle cx="73" cy="27" r="15"/><circle cx="27" cy="73" r="15"/><circle cx="73" cy="73" r="15"/></g><g stroke="#88c0d0" stroke-width="6"><line x1="37" y1="37" x2="46" y2="46"/><line x1="63" y1="37" x2="54" y2="46"/><line x1="37" y1="63" x2="46" y2="54"/><line x1="63" y1="63" x2="54" y2="54"/></g><rect x="38" y="38" width="24" height="24" rx="6" fill="#eceff4"/><path d="M50 43 L57 57 L50 53 L43 57 Z" fill="#bf616a"/></svg>
-  <p>Rust Control Station — estação de controle para ArduPilot, em Rust. Tema Nordic (paleta Nord). GPLv3.</p>
-  <p class="dim">Projeto de <a href="https://github.com/Humerlok" target="_blank" rel="noopener">Renan Mandelo Oliveira</a> · Não afiliado ao ArduPilot. ArduPilot e Mission Planner são marcas dos seus respectivos projetos.</p>
+<footer><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#2e3440"/><g fill="none" stroke="#88c0d0" stroke-width="6"><circle cx="27" cy="27" r="15"/><circle cx="73" cy="27" r="15"/><circle cx="27" cy="73" r="15"/><circle cx="73" cy="73" r="15"/></g><g stroke="#88c0d0" stroke-width="6"><line x1="37" y1="37" x2="46" y2="46"/><line x1="63" y1="37" x2="54" y2="46"/><line x1="37" y1="63" x2="46" y2="54"/><line x1="63" y1="63" x2="54" y2="54"/></g><rect x="38" y="38" width="24" height="24" rx="6" fill="#eceff4"/><path d="M50 43 L57 57 L50 53 L43 57 Z" fill="#bf616a"/></svg>
+  <p>Rust Control Station — ground control station for ArduPilot drones. Nordic theme. GPLv3.</p>
+  <p class="dim">A project by <a href="https://github.com/Humerlok" target="_blank" rel="noopener">Renan Mandelo Oliveira</a> · Not affiliated with ArduPilot. ArduPilot and Mission Planner are trademarks of their respective projects.</p>
 </footer>
 <script src="script.js"></script>
 </body>
