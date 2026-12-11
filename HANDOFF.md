@@ -33,7 +33,21 @@ the absolute path with a space, and the `--defaults` list), link connect, 48 SIM
 motor failure and restore, Stop with the process gone. Two fixes came out of it:
 - SITL takes the first TCP client as its GCS and exits when it leaves, so the port is never probed. The service waits
   for the "SERIAL0 on TCP port" line instead.
-- ArduPilot drops PARAM_REQUEST_READs beyond its short queue, so the probe asks in batches of 8.
+- ArduPilot drops PARAM_REQUEST_READs beyond its short queue, so the probe asks in batches.
+
+**Desktop app with real SITL on Windows (2026-12-11, `npm run tauri`, driven over CDP):** octa-quad X +
+`DLV3_97kg-v2.json` + the user's `parametros_dlv3_sitl.param`; Start downloads Stable, connects and opens Flight Data
+(SIM badge, 100.8 V from the model); wind changed from the page's field (SITL echoed 6 m/s); GUIDED, arm, takeoff to
+10 m holding position in 6 m/s wind (about 96 A at 99.8 V); motor 1 failed from the page at 0 % thrust (dropped 8 cm,
+back in position in about 3 s), restored; RTL; Stop button (process gone); closing the app window with the simulator
+running leaves nothing behind (SITL also exits by itself when its TCP client leaves). One fix came out of it: on the
+very first start (fresh download, antivirus scan) the firmware went quiet for seconds during boot and the probe called
+the wind, vibration and twist parameters absent, so those controls were disabled. The probe now ends each batch with
+an already answered name that has no read in flight (late answers from earlier batches cannot count), needs two such
+batches before calling a name absent, and keeps asking until a 20 s deadline; the fake in `tests/sitl.rs` now has
+every SIM_* name, a 20-read queue and boot stalls, and fails with the old rule. Seen once and not reproduced: in that
+same first run the simulator exited (code 0, "Closed connection on SERIAL0", i.e. the TCP link closed) about a minute
+after start, with nothing in the app log.
 
 **Linux ARM64 (Jetson Orin, Cortex-A78AE, 2026-12-11):** the official `SITL_arm_linux_gnueabihf` build is a static
 32-bit ELF and runs here because this CPU/kernel accept AArch32 (the x86_64 build does not run, obviously). Verified:
