@@ -2,7 +2,7 @@
 //! "simulator" (the ignored test `fake_sitl_process`, enabled by `FAKE_SITL_PORT`), which listens
 //! on TCP like `--serial0 tcp:0`, sends heartbeats and answers SIM_* parameter reads and writes.
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, VecDeque},
     path::{Path, PathBuf},
     sync::{
         atomic::{AtomicU8, Ordering},
@@ -26,7 +26,7 @@ use control_station_sitl::{Home, SitlPlatform};
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::TcpListener,
-    sync::Mutex,
+    sync::{Mutex, Notify},
 };
 
 fn free_port() -> u16 {
@@ -126,7 +126,11 @@ async fn starts_connects_applies_settings_and_failures_then_stops() {
     })
     .await;
     let status = service.status();
-    assert!(status.available.contains(&"SIM_GPS1_ENABLE".to_owned()));
+    // Every parameter the fake has is found despite its boot stall and short read queue, and
+    // nothing else.
+    let mut expected: Vec<String> = fake_params().iter().map(|(n, _)| n.to_string()).collect();
+    expected.sort();
+    assert_eq!(status.available, expected);
     assert!(!status.available.contains(&"SIM_GPS_DISABLE".to_owned()));
 
     service.set_control("wind_dir", 270.0).await.unwrap();
@@ -282,18 +286,23 @@ async fn windows_builds_download_every_file_and_are_then_cached() {
 
 // ---- The fake simulator -------------------------------------------------------------------
 
+/// Parameters this "build" lacks (an older name, and a failure it cannot simulate).
+const FAKE_ABSENT: [&str; 2] = ["SIM_GPS_DISABLE", "SIM_BARO_FREEZE"];
+
+/// Like a real build: every SIM_* parameter the page uses, except [`FAKE_ABSENT`].
 fn fake_params() -> Vec<(&'static str, f32)> {
-    vec![
-        ("SIM_WIND_SPD", 0.0),
+    let mut params = vec![
         ("SIM_WIND_DIR", 180.0),
-        ("SIM_WIND_TURB", 0.0),
         ("SIM_GPS1_ENABLE", 1.0),
         ("SIM_GPS1_NUMSATS", 10.0),
-        ("SIM_ENGINE_FAIL", 0.0),
-        ("SIM_ENGINE_MUL", 0.0),
         ("SIM_SPEEDUP", 1.0),
-        ("SIM_RC_FAIL", 0.0),
-    ]
+    ];
+    for name in control_station_sitl::all_params() {
+        if !FAKE_ABSENT.contains(&name) && !params.iter().any(|(n, _)| *n == name) {
+            params.push((name, 0.0));
+        }
+    }
+    params
 }
 
 fn name_of(raw: &[u8]) -> String {
@@ -369,6 +378,53 @@ fn fake_sitl_process() {
                         }
                     });
                 }
+                // Like ArduPilot: parameter reads wait in a queue of 20 (more are dropped) served in
+                // order, and the booting firmware goes quiet for a while: here at first, and again
+                // right after its first answer, so reads sent meanwhile pile up and answers arrive
+                // late.
+                let reads: Arc<Mutex<VecDeque<String>>> = Arc::new(Mutex::new(VecDeque::new()));
+                let reads_ready = Arc::new(Notify::new());
+                {
+                    let (reads, reads_ready) = (reads.clone(), reads_ready.clone());
+                    let (writer, frame, params) = (writer.clone(), frame.clone(), params.clone());
+                    tokio::spawn(async move {
+                        tokio::time::sleep(Duration::from_millis(500)).await;
+                        let mut stalled_once = false;
+                        loop {
+                            let next = reads.lock().await.pop_front();
+                            let Some(name) = next else {
+                                reads_ready.notified().await;
+                                continue;
+                            };
+                            let table = params.lock().await.clone();
+                            let Some(index) = table.iter().position(|(n, _)| *n == name) else {
+                                continue;
+                            };
+                            let (name, value) = table[index];
+                            let message = MavMessage::PARAM_VALUE(PARAM_VALUE_DATA {
+                                param_value: value,
+                                param_count: table.len() as u16,
+                                param_index: index as u16,
+                                param_id: name.into(),
+                                param_type: MavParamType::MAV_PARAM_TYPE_REAL32,
+                            });
+                            if writer
+                                .lock()
+                                .await
+                                .write_all(&frame(message))
+                                .await
+                                .is_err()
+                            {
+                                return;
+                            }
+                            if !stalled_once {
+                                stalled_once = true;
+                                tokio::time::sleep(Duration::from_millis(2000)).await;
+                            }
+                            tokio::time::sleep(Duration::from_millis(2)).await;
+                        }
+                    });
+                }
                 let mut parser = Parser::new();
                 let mut buf = [0u8; 2048];
                 loop {
@@ -381,12 +437,12 @@ fn fake_sitl_process() {
                     for packet in parser.push(&buf[..n]) {
                         let reply = match &packet.message {
                             MavMessage::PARAM_REQUEST_READ(r) => {
-                                let name = name_of(&r.param_id[..]);
-                                let table = params.lock().await;
-                                table
-                                    .iter()
-                                    .position(|(n, _)| *n == name)
-                                    .map(|i| (i, table.clone()))
+                                let mut queue = reads.lock().await;
+                                if queue.len() < 20 {
+                                    queue.push_back(name_of(&r.param_id[..]));
+                                    reads_ready.notify_one();
+                                }
+                                None
                             }
                             MavMessage::PARAM_SET(s) => {
                                 let name = name_of(&s.param_id[..]);

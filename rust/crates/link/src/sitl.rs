@@ -45,6 +45,9 @@ pub type Launcher = Arc<dyn Fn(&Path, &[String]) -> std::process::Command + Send
 const LOG_LINES: usize = 400;
 const MANIFEST_MAX_AGE: Duration = Duration::from_secs(24 * 3600);
 const COMPLETE_MARKER: &str = ".complete";
+/// How long the `SIM_*` probe keeps asking: a first start (new build, antivirus scan) can stall for
+/// several seconds while the firmware boots.
+const PROBE_TIME: Duration = Duration::from_secs(20);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -969,47 +972,78 @@ impl SitlService {
         let names = sitl::all_params();
         let mut packets = self.inner.link.subscribe_packets();
         let mut found: BTreeMap<String, f64> = BTreeMap::new();
-        // ArduPilot keeps only a short queue of parameter reads (20) and drops the rest, so ask in
-        // batches of 8 and wait for each. A name the build lacks gets no answer: when a batch got
-        // some answers its other names are absent; a batch with none was dropped and is asked again.
+        // ArduPilot keeps only a short queue of parameter reads (20) and drops the rest, and right
+        // after boot it can go quiet for seconds, so silence alone proves nothing. Ask in batches of
+        // 7 and end each batch with a name already answered that has no read still in flight (the
+        // anchor, so its answer cannot be a late one from an earlier batch): reads are answered in
+        // order, so once the anchor's answer is back, a name of the batch still unanswered was not
+        // there. Twice that, in two batches, and the name is absent from this build. A batch whose
+        // anchor did not come back is asked again, until the deadline.
         let mut absent: Vec<&str> = Vec::new();
-        for _pass in 0..3 {
-            let missing: Vec<&str> = names
+        let mut strikes: BTreeMap<&str, u8> = BTreeMap::new();
+        // Reads sent and not answered yet, per name (a dropped read stays here for good).
+        let mut in_flight: BTreeMap<String, u32> = BTreeMap::new();
+        let overall = Instant::now() + PROBE_TIME;
+        while Instant::now() < overall {
+            let undecided: Vec<&str> = names
                 .iter()
                 .copied()
                 .filter(|n| !found.contains_key(*n) && !absent.contains(n))
                 .collect();
-            if missing.is_empty() {
+            if undecided.is_empty() {
                 break;
             }
-            for batch in missing.chunks(8) {
-                for name in batch {
+            for batch in undecided.chunks(7) {
+                if Instant::now() >= overall {
+                    break;
+                }
+                let anchor: Option<String> = found
+                    .keys()
+                    .find(|n| in_flight.get(*n).copied().unwrap_or(0) == 0)
+                    .cloned();
+                for name in batch.iter().copied().chain(anchor.as_deref()) {
+                    *in_flight.entry(name.to_owned()).or_default() += 1;
                     self.inner.link.send(&MavMessage::PARAM_REQUEST_READ(
                         PARAM_REQUEST_READ_DATA {
                             param_index: -1,
                             target_system: vehicle.system_id,
                             target_component: vehicle.component_id,
-                            param_id: (*name).into(),
+                            param_id: name.into(),
                         },
                     ))?;
                 }
                 let deadline = Instant::now() + Duration::from_millis(700);
-                while batch.iter().any(|n| !found.contains_key(*n)) {
+                let mut anchor_back = false;
+                let mut lagged = false;
+                while !anchor_back && batch.iter().any(|n| !found.contains_key(*n)) {
                     match timeout_at(deadline, packets.recv()).await {
                         Ok(Ok(packet)) => {
                             if let MavMessage::PARAM_VALUE(p) = &packet.message {
                                 let name = param_name(&p.param_id[..]);
+                                if anchor.as_deref() == Some(name.as_str()) {
+                                    anchor_back = true;
+                                }
+                                if let Some(count) = in_flight.get_mut(&name) {
+                                    *count = count.saturating_sub(1);
+                                }
                                 if names.contains(&name.as_str()) {
                                     found.insert(name, f64::from(p.param_value));
                                 }
                             }
                         }
-                        Ok(Err(broadcast::error::RecvError::Lagged(_))) => {}
+                        // Answers may have been lost: decide nothing from this batch.
+                        Ok(Err(broadcast::error::RecvError::Lagged(_))) => lagged = true,
                         Ok(Err(broadcast::error::RecvError::Closed)) | Err(_) => break,
                     }
                 }
-                if batch.iter().any(|n| found.contains_key(*n)) {
-                    absent.extend(batch.iter().filter(|n| !found.contains_key(**n)));
+                if anchor_back && !lagged {
+                    for name in batch.iter().filter(|n| !found.contains_key(**n)) {
+                        let count = strikes.entry(name).or_default();
+                        *count += 1;
+                        if *count >= 2 {
+                            absent.push(name);
+                        }
+                    }
                 }
             }
         }
