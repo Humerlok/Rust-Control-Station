@@ -507,3 +507,147 @@ export type VehicleLogProgress = {
   finished: boolean;
   error: string | null;
 };
+
+// ---- SITL simulator (crates/sitl, crates/link/src/sitl.rs) ----
+
+export type SitlPlatform = "windows" | "linuxX64" | "linuxArm" | "unsupported";
+export type SitlBuildKind = "stable" | "beta" | "dev" | "version";
+
+export interface SitlBuild {
+  id: string;
+  label: string;
+  kind: SitlBuildKind;
+  version: string | null;
+  files: Array<{ url: string; fileName: string }>;
+  /** Already downloaded. */
+  cached: boolean;
+}
+
+export type SitlFrameGroup = "quad" | "hexa" | "y6" | "octa" | "octaQuad";
+
+export interface SitlFrameMotor {
+  number: number;
+  /** Clockwise from the nose. */
+  angleDeg: number;
+  ccw: boolean;
+  testOrder: number;
+  /** Lower motor of a coaxial pair. */
+  lower: boolean;
+}
+
+export interface SitlFrame {
+  /** SITL frame name (`-M`). */
+  name: string;
+  label: string;
+  group: SitlFrameGroup;
+  description: string;
+  motors: SitlFrameMotor[];
+  defaultParams: string[];
+}
+
+export type SitlControlGroup = "wind" | "gps" | "sensors" | "vibration" | "battery" | "simulation" | "model";
+
+export interface SitlControl {
+  id: string;
+  group: SitlControlGroup;
+  label: string;
+  description: string;
+  unit: string;
+  kind: "slider" | "direction" | "select";
+  min: number;
+  max: number;
+  step: number;
+  default: number;
+  options: Array<{ value: number; label: string }>;
+  advanced: boolean;
+  /** Parameter names, newest first (older firmware uses the later ones). */
+  params: string[];
+}
+
+export interface SitlFailure {
+  id: string;
+  label: string;
+  description: string;
+  kind: "toggle" | "kick" | "motors";
+  variants: Array<{ on: Array<[string, number]>; off: Array<[string, number]> }>;
+}
+
+export interface SitlCatalog {
+  platform: SitlPlatform;
+  builds: SitlBuild[];
+  frames: SitlFrame[];
+  controls: SitlControl[];
+  failures: SitlFailure[];
+  error: string | null;
+}
+
+export interface SitlModel {
+  fields: Array<{ key: string; label: string; value: number }>;
+  momentInertia: [number, number, number] | null;
+  motors: Array<{ number: number; position: [number, number, number] | null; vector: [number, number, number] | null; yaw: number | null }>;
+  /** Keys SITL does not read. */
+  ignored: string[];
+  /** Would make SITL refuse or crash. */
+  errors: string[];
+  warnings: string[];
+}
+
+export type SitlState = "idle" | "downloading" | "starting" | "connecting" | "running" | "stopping" | "exited";
+
+export interface SitlStatus {
+  state: SitlState;
+  build: string | null;
+  frame: string | null;
+  model: string | null;
+  pid: number | null;
+  port: number;
+  startedMs: number | null;
+  download: { file: string; index: number; count: number; done: number; total: number | null } | null;
+  error: string | null;
+  exitCode: number | null;
+  /** SIM_* parameters the running simulator has. */
+  available: string[];
+  values: Record<string, number>;
+  failures: Array<{ id: string; value: number }>;
+  /** Description of the link connected to the simulator; the link's own differs once the user connected elsewhere. */
+  link: string | null;
+}
+
+export type SitlBinary = { type: "build"; id: string } | { type: "custom"; path: string };
+
+export interface SitlHome {
+  lat: number;
+  lon: number;
+  /** AMSL, metres. */
+  alt: number;
+  heading: number;
+}
+
+export interface SitlStartRequest {
+  binary: SitlBinary;
+  frame: string;
+  modelPath: string | null;
+  paramPath: string | null;
+  home: SitlHome;
+  speedup: number;
+  wipe: boolean;
+  /** Control id -> value. */
+  settings: Record<string, number>;
+}
+
+export const idleSitl: SitlStatus = {
+  state: "idle",
+  build: null,
+  frame: null,
+  model: null,
+  pid: null,
+  port: 5760,
+  startedMs: null,
+  download: null,
+  error: null,
+  exitCode: null,
+  available: [],
+  values: {},
+  failures: [],
+  link: null,
+};

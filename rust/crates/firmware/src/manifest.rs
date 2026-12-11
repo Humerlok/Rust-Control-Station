@@ -95,6 +95,14 @@ pub fn is_trusted_url(url: &str) -> bool {
 /// Parses a manifest. Only `.apj` builds with a board id and a trusted URL are kept; entries
 /// that do not parse are skipped so one odd record cannot hide the rest.
 pub fn parse_manifest(json: &[u8]) -> Result<Vec<ManifestEntry>, ManifestError> {
+    Ok(parse_manifest_entries(json)?
+        .into_iter()
+        .filter(|e| e.format == "apj" && e.board_id.is_some())
+        .collect())
+}
+
+/// Every entry with a trusted URL, whatever its format: SITL builds (`ELF`, no board id) included.
+pub fn parse_manifest_entries(json: &[u8]) -> Result<Vec<ManifestEntry>, ManifestError> {
     #[derive(Deserialize)]
     struct Root {
         firmware: Vec<serde_json::Value>,
@@ -105,20 +113,24 @@ pub fn parse_manifest(json: &[u8]) -> Result<Vec<ManifestEntry>, ManifestError> 
         .firmware
         .into_iter()
         .filter_map(|value| serde_json::from_value::<ManifestEntry>(value).ok())
-        .filter(|e| e.format == "apj" && e.board_id.is_some() && is_trusted_url(&e.url))
+        .filter(|e| is_trusted_url(&e.url))
         .collect())
 }
 
-/// [`parse_manifest`] for the gzip-compressed file served by ardupilot.org.
-pub fn parse_manifest_gz(bytes: &[u8]) -> Result<Vec<ManifestEntry>, ManifestError> {
+/// Unpacks the gzip-compressed manifest served by ardupilot.org.
+pub fn gunzip_manifest(bytes: &[u8]) -> Result<Vec<u8>, ManifestError> {
     let mut json = Vec::new();
     GzDecoder::new(bytes)
         .take(MAX_MANIFEST_BYTES)
         .read_to_end(&mut json)
         .map_err(|e| ManifestError::Invalid(format!("not gzip data ({e})")))?;
-    parse_manifest(&json)
+    Ok(json)
 }
 
+/// [`parse_manifest`] for the gzip-compressed file served by ardupilot.org.
+pub fn parse_manifest_gz(bytes: &[u8]) -> Result<Vec<ManifestEntry>, ManifestError> {
+    parse_manifest(&gunzip_manifest(bytes)?)
+}
 #[derive(Debug, Clone, Default)]
 pub struct Query {
     pub board_id: Option<u32>,
@@ -160,7 +172,7 @@ pub fn select<'a>(entries: &'a [ManifestEntry], query: &Query) -> Vec<&'a Manife
 }
 
 /// Compares dotted versions numerically (`4.10.0` > `4.9.1`); non-numeric parts compare as text.
-fn compare_versions(a: &str, b: &str) -> Ordering {
+pub fn compare_versions(a: &str, b: &str) -> Ordering {
     let parts = |v: &str| {
         v.split(['.', '-'])
             .map(|p| p.parse::<u64>().map_err(|_| p.to_owned()))

@@ -11,8 +11,9 @@ pub use bootloader::{
     BootError, Info, BL_REV_MAX, BL_REV_MIN, EOC, PROG_MULTI_MAX,
 };
 pub use manifest::{
-    boards, is_trusted_url, parse_manifest, parse_manifest_gz, select, BoardSummary, ManifestEntry,
-    ManifestError, Query, MANIFEST_URL,
+    boards, compare_versions, gunzip_manifest, is_trusted_url, parse_manifest,
+    parse_manifest_entries, parse_manifest_gz, select, BoardSummary, ManifestEntry, ManifestError,
+    Query, MANIFEST_URL,
 };
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]

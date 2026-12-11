@@ -13,6 +13,7 @@ mod motor_test;
 mod params;
 mod replay;
 mod scan;
+mod sitl;
 mod types;
 
 pub use calibration::{
@@ -45,6 +46,11 @@ pub use motor_test::{
     MAX_SPIN_PERCENT,
 };
 pub use params::{ParamError, ParamProgress, ParamService, ParamTiming};
+pub use sitl::{
+    ActiveFailure, DownloadProgress, Downloader, Fetcher as SitlFetcher, Launcher, SitlBinary,
+    SitlBuildInfo, SitlCatalog, SitlConfig, SitlError, SitlService, SitlStartRequest, SitlState,
+    SitlStatus,
+};
 pub use types::{
     ConnectionConfig, LinkError, LinkEvent, LinkInfo, LinkState, LinkStats, ReplayStatus,
     TelemetrySnapshot, VehicleSummary,

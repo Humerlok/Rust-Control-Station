@@ -42,6 +42,7 @@ Rules that keep it maintainable:
 | add a vehicle action (a button) | `crates/commands` (builder + `ACTIONS`), `LinkManager` method, command in `src-tauri/src/main.rs` |
 | change a screen | `desktop/ui/src/views/<Screen>.tsx`, with the helpers in `components/` |
 | change the log plotter (Tools > SpeedLOG) | `crates/speedlog` (data), `crates/link/src/logs.rs` (vehicle logs), `src-tauri/src/speedlog_cmds.rs` + `log_cmds.rs`, `ui/src/views/SpeedLog.tsx` + `components/speedlog/` |
+| change the simulator (Flight > Simulation) | `crates/sitl` (frames, model files, command line, builds, SIM_* controls and failures), `crates/link/src/sitl.rs` (process, download, link), `src-tauri/src/sitl_cmds.rs`, `ui/src/views/Simulation.tsx` + `components/sim/` |
 | change the JSON the UI receives | `crates/link/src/types.rs` (tests pin it), mirror in `ui/src/types.ts` and `ui/src/mockBackend.ts` |
 
 ## Adding a feature end to end
@@ -66,7 +67,11 @@ Rules that keep it maintainable:
   the Flight Data map (play/pause, timeline, 0.5x-2x) drives `LinkManager::replay_*`; the replay is a fake vehicle
   that writes MAVLink into an in-process pipe, so a jump in the timeline is just a burst of the state at that
   moment (`replay.rs`, `keyframe`), and the position comes back as `replay` events.
-- **UI only:** `npm run dev` in `rust/desktop/ui`, then open `/?mock=1`. No Rust needed.
+- **SITL simulator:** Flight > Simulation downloads ArduPilot SITL (or runs your own build), starts it and connects
+  like a real vehicle (see CLAUDE.md "Running without a drone"). `SitlService` owns the child process; it only writes
+  SIM_* parameters while the link is still the one it connected (`owns_link`), and it kills the simulator on app exit.
+- **UI only:** `npm run dev` in `rust/desktop/ui`, then open `/?mock=1`. No Rust needed (`&os=linux` shows the Linux
+  build list on the Simulation page).
 
 ## Checks before a pull request
 

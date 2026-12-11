@@ -302,6 +302,54 @@ pub fn http_fetch(url: &str) -> Result<Vec<u8>, String> {
         .map_err(|e| format!("{url}: {e}"))
 }
 
+/// Downloads a large file over HTTPS into `dest` (blocking), calling `progress(done, total)` as it
+/// goes. The data is written to `<dest>.part` and renamed at the end, so `dest` is either complete
+/// or untouched. Meant for `spawn_blocking`.
+pub fn http_download(
+    url: &str,
+    dest: &Path,
+    progress: &mut dyn FnMut(u64, Option<u64>),
+) -> Result<u64, String> {
+    use std::io::{Read, Write};
+    const LIMIT: u64 = 512 * 1024 * 1024;
+    let config = ureq::Agent::config_builder()
+        .timeout_connect(Some(Duration::from_secs(30)))
+        .timeout_recv_response(Some(Duration::from_secs(30)))
+        .timeout_recv_body(Some(Duration::from_secs(20 * 60)))
+        .build();
+    let agent: ureq::Agent = config.into();
+    let mut response = agent.get(url).call().map_err(|e| format!("{url}: {e}"))?;
+    let total = response.body().content_length();
+    let mut reader = response.body_mut().with_config().limit(LIMIT).reader();
+    let part = dest.with_extension(match dest.extension() {
+        Some(ext) => format!("{}.part", ext.to_string_lossy()),
+        None => "part".into(),
+    });
+    let mut file = std::fs::File::create(&part).map_err(|e| format!("{}: {e}", part.display()))?;
+    let mut done = 0u64;
+    let mut buf = vec![0u8; 64 * 1024];
+    progress(0, total);
+    loop {
+        let n = reader.read(&mut buf).map_err(|e| format!("{url}: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        file.write_all(&buf[..n])
+            .map_err(|e| format!("{}: {e}", part.display()))?;
+        done += n as u64;
+        progress(done, total);
+    }
+    file.flush()
+        .map_err(|e| format!("{}: {e}", part.display()))?;
+    drop(file);
+    if total.is_some_and(|t| t != done) {
+        let _ = std::fs::remove_file(&part);
+        return Err(format!("{url}: download ended early ({done} bytes)"));
+    }
+    std::fs::rename(&part, dest).map_err(|e| format!("{}: {e}", dest.display()))?;
+    Ok(done)
+}
+
 /// [`load_metadata`] with the 7-day cache and the real HTTPS fetcher.
 pub fn load_metadata_online(
     vehicle: VehicleType,
