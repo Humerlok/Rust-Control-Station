@@ -39,7 +39,7 @@ export function FlightData({ telemetry, messages, onClearMessages, notify, repla
       </div>
       <div className="fd-side">
         <MessagesPanel messages={messages} onClear={onClearMessages} />
-        <ActionsPanel telemetry={telemetry} />
+        <ActionsPanel telemetry={telemetry} notify={notify} />
       </div>
     </div>
   );

@@ -176,6 +176,27 @@ Known limits left open:
 - Replay keeps an in-memory mission/fence/rally store and speaks the mission protocol; it was split into `link/src/replay/`.
 - The `mavlink` crate now has `mav2-message-extensions` (needed for `mission_type`); this added extension fields to some messages, so literals use `..Default::default()`.
 
+## Joystick (Flight Data > Actions > Joystick; uncommitted, 2026-12-11)
+
+Mission Planner parity: 18 RC channels (axis, reverse, expo, hats, button axes), 15 button functions, elevons,
+MANUAL_CONTROL mode, save/import/export of the profile (one profile per vehicle type, in the UI settings).
+`crates/joystick` is the pure mixer/profile, `link::JoystickService` runs it (RC_CHANNELS_OVERRIDE at 20 Hz) and
+owns the safety rules (tested in `crates/link/tests/joystick.rs` with a fake `InputSource`): it refuses a replay or
+no vehicle, releases the override (burst of frames) on stop/disconnect/vehicle change/lost device/stale input, and
+sends unmapped channels as "ignore". Dangerous buttons (arm, disarm, takeoff) act on a single press, as in MP.
+
+* Input: Windows reads **DirectInput** (`joystick_dinput.rs`, background, 8 axes, 128 buttons, first hat as POV); the
+  first attempt used the WGI backend of `gilrs`, which delivered nothing inside the Tauri webview even with the window
+  focused. Linux reads evdev through `gilrs-core` (`joystick_gilrs.rs`; needs `libudev-dev` and `pkg-config`, which
+  the CI already installs). Axis codes are DirectInput slots (0 X, 1 Y, 2 Z, 3 Rx, 4 Ry, 5 Rz, 6-7 sliders), shown as
+  "Axis N" by place in the list; the Xbox/F310 pads put both triggers on one axis. Profiles saved with other codes
+  need **Detect** again.
+* Verified: unit and loopback tests, the DirectInput reader against a Logitech F310 (axes and buttons change with
+  the app in the background), the dialog in the real app (live panel lists the device's axes and buttons).
+* Not verified: sending to a real vehicle or SITL, a flight stick or radio in USB mode, the hat (POV) on real
+  hardware, the Linux/evdev reader (never built here), MANUAL_CONTROL axis order (x is pitch for ArduPilot, the legacy
+  sent roll first), the `MNT*` parameter names used by the mount buttons.
+
 ## Phase 5: Motor Test (committed `fc7fcb7b1`, `2d6067d5a`)
 
 - `commands::motor_test` (`MAV_CMD_DO_MOTOR_TEST`), `commands::set_message_interval`, `MotorThrottleType`.

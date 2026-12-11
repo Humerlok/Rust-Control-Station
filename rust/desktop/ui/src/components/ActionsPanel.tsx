@@ -1,11 +1,14 @@
 /**
  * Flight Data actions: arm/disarm, flight mode, set waypoint, restart mission and the backend action list.
+ * The Joystick row opens the joystick setup pop-up and shows whether the joystick is sending (it keeps running with the pop-up closed).
  * Disarm and flagged actions ask for confirmation; a failed arm/disarm offers a "force" retry that bypasses the vehicle safety checks.
  */
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { ActionInfo, Telemetry } from "../types";
+import { useJoystick } from "../useJoystick";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { JoystickDialog } from "./JoystickDialog";
 
 type Result = { ok: boolean; text: string };
 
@@ -15,9 +18,9 @@ type Pending =
   | { kind: "force"; arming: boolean; reason: string }
   | { kind: "action"; action: ActionInfo };
 
-type Props = { telemetry: Telemetry };
+type Props = { telemetry: Telemetry; notify: (text: string, ok: boolean) => void };
 
-export function ActionsPanel({ telemetry }: Props) {
+export function ActionsPanel({ telemetry, notify }: Props) {
   const [actions, setActions] = useState<ActionInfo[]>([]);
   const [actionName, setActionName] = useState("");
   const [modeChoice, setModeChoice] = useState("");
@@ -25,6 +28,8 @@ export function ActionsPanel({ telemetry }: Props) {
   const [pending, setPending] = useState<Pending | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
+  const [joystickOpen, setJoystickOpen] = useState(false);
+  const { state: joystick, refreshDevices } = useJoystick();
 
   useEffect(() => {
     api
@@ -102,6 +107,11 @@ export function ActionsPanel({ telemetry }: Props) {
     );
   };
 
+  // One click releases the override, also when the vehicle link is gone (hence not tied to `enabled`).
+  function stopJoystick() {
+    api.joystickStop().catch((error) => notify(String(error), false));
+  }
+
   // Mission item sequence numbers are 16-bit on the wire.
   const seq = Number(waypoint);
   const seqValid = Number.isInteger(seq) && seq >= 0 && seq <= 65535;
@@ -171,11 +181,37 @@ export function ActionsPanel({ telemetry }: Props) {
           </button>
         </div>
 
+        <div className="row joy-actions">
+          <button onClick={() => setJoystickOpen(true)}>Joystick</button>
+          <span
+            className={`badge ${joystick.running ? (joystick.stale ? "warn" : "ok") : ""}`}
+            role="status"
+            aria-label="Joystick state"
+            title={joystick.message || undefined}
+          >
+            {joystick.running ? (joystick.stale ? "ON - NO INPUT" : "ON") : "OFF"}
+          </span>
+          {joystick.running && (
+            <button className="danger" onClick={stopJoystick}>
+              Stop
+            </button>
+          )}
+        </div>
+
         <p className={`result ${result ? (result.ok ? "ok-text" : "err-text") : "dim"}`} role="status">
           {result ? result.text : telemetry.connected ? "Ready." : "Connect to a vehicle to use actions."}
         </p>
       </div>
 
+      {joystickOpen && (
+        <JoystickDialog
+          telemetry={telemetry}
+          state={joystick}
+          refreshDevices={refreshDevices}
+          notify={notify}
+          onClose={() => setJoystickOpen(false)}
+        />
+      )}
       {pending?.kind === "disarm" && (
         <ConfirmDialog
           title="Disarm motors?"

@@ -132,6 +132,65 @@ pub struct ReplayStatus {
     pub seek_epoch: u64,
 }
 
+/// A joystick the operating system lists. The codes are the raw ones the device reports, stable
+/// for a given device, and are what a profile refers to.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DeviceInfo {
+    pub name: String,
+    pub axis_codes: Vec<u32>,
+    pub button_codes: Vec<u32>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AxisValue {
+    pub code: u32,
+    /// -1.0 to 1.0.
+    pub value: f32,
+}
+
+/// What the joystick service publishes (the `joystick` event and `joystick_status`).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct JoystickState {
+    pub devices: Vec<DeviceInfo>,
+    /// The device currently open (running or watching).
+    pub device: Option<String>,
+    /// Overrides are being sent.
+    pub running: bool,
+    /// Live axes and buttons are being streamed (the setup pop-up is open).
+    pub watching: bool,
+    /// Running, but the input is obsolete: the override is released until input returns.
+    pub stale: bool,
+    pub message: String,
+    /// Only while watching or running.
+    pub axes: Vec<AxisValue>,
+    /// Codes of the pressed buttons.
+    pub buttons: Vec<u32>,
+    /// POV hat `[x, y]`, each -1, 0 or 1; y is +1 when the hat is pushed up.
+    pub pov: [i8; 2],
+    /// 18 entries: the PWM (microseconds) the joystick is outputting now, 0 = channel not controlled.
+    pub channels: Vec<u16>,
+}
+
+impl JoystickState {
+    pub fn idle() -> Self {
+        Self {
+            devices: Vec::new(),
+            device: None,
+            running: false,
+            watching: false,
+            stale: false,
+            message: String::new(),
+            axes: Vec::new(),
+            buttons: Vec::new(),
+            pov: [0, 0],
+            channels: vec![0; 18],
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub enum LinkEvent {
     Link(LinkInfo),
@@ -313,6 +372,42 @@ mod tests {
                 "positionS": 12.25,
                 "durationS": 180.0,
                 "seekEpoch": 3
+            })
+        );
+    }
+
+    #[test]
+    fn joystick_state_matches_the_ui_contract() {
+        let mut state = JoystickState::idle();
+        state.devices.push(DeviceInfo {
+            name: "Stick".into(),
+            axis_codes: vec![65_536, 65_537],
+            button_codes: vec![0, 1],
+        });
+        state.device = Some("Stick".into());
+        state.running = true;
+        state.message = "Joystick active".into();
+        state.axes.push(AxisValue {
+            code: 65_536,
+            value: -0.5,
+        });
+        state.buttons = vec![1];
+        state.pov = [1, -1];
+        state.channels[0] = 1500;
+        let value = serde_json::to_value(state).unwrap();
+        assert_eq!(
+            value,
+            json!({
+                "devices": [{"name": "Stick", "axisCodes": [65536, 65537], "buttonCodes": [0, 1]}],
+                "device": "Stick",
+                "running": true,
+                "watching": false,
+                "stale": false,
+                "message": "Joystick active",
+                "axes": [{"code": 65536, "value": -0.5}],
+                "buttons": [1],
+                "pov": [1, -1],
+                "channels": [1500, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
             })
         );
     }

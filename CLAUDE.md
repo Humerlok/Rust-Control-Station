@@ -68,6 +68,9 @@ rust/
                        signatures (checked against the legacy table in `tests/golden_signatures.txt`), data-driven bit
                        codec (`Value`), CAN transfer layer (29-bit id, tail byte, CRC16, multi-frame, reassembly) (pure)
     commands/        — builders for arm/mode/reboot/takeoff/actions (+ ACTIONS list)
+    joystick/        — joystick mixer and profile (pure): 18 RC channels (axis/hat/button-axis, reverse, expo, elevons),
+                       button actions, RcRanges, RC_CHANNELS_OVERRIDE / MANUAL_CONTROL values; same maths as the legacy
+                       Mission Planner joystick
     dataflash/       — reader for ArduPilot .BIN logs (FMT-driven, resyncs on garbage; offset index per message id,
                        single-column reads, FMTU/UNIT/MULT units and the `#` instance column)
     speedlog/        — SpeedLOG log analysis (port of github.com/Humerlok/SpeedLOG): field tree with instances
@@ -86,6 +89,10 @@ rust/
                        `/APM/LOGS` over MAVFTP when available, else LOG_REQUEST_LIST; downloads by FTP or LOG_DATA),
                        SitlService (downloads SITL builds into the app data folder, runs the simulator as a child
                        process, connects the link over TCP 5760, writes SIM_* settings and failures; `sitl.rs`)
+                       JoystickService (joystick control: reads a joystick through `InputSource` — DirectInput on Windows
+                       like Mission Planner, evdev via `gilrs-core` on Linux — mixes it with the profile and sends
+                       RC_CHANNELS_OVERRIDE/MANUAL_CONTROL at 20 Hz; every safety rule lives in the service: no
+                       replay, release burst on stop/disconnect/stale input, unmapped channels sent as "ignore")
     sitl/            — SITL simulator (Copter): frame table with motor layouts, model `.json` parser (what SITL reads,
                        ignores or would crash on), command line, build catalog (Windows: Mission Planner Cygwin
                        Stable/Beta/Dev; Linux: every manifest version), SIM_* controls and failures, embedded ArduPilot

@@ -15,6 +15,7 @@ mod dronecan_cmds;
 mod firmware_cmds;
 mod ftp_cmds;
 mod inspector_cmds;
+mod joystick_cmds;
 mod log_cmds;
 mod mission_cmds;
 mod motor_cmds;
@@ -29,8 +30,9 @@ use std::sync::Arc;
 use control_station_commands::{ActionInfo, ACTIONS};
 use control_station_link::{
     CalibrationService, ConnectionConfig, DroneCanService, FirmwareService, FtpService,
-    InspectorService, LinkEvent, LinkInfo, LinkManager, LogService, MissionService,
-    MotorTestService, ParamService, ParamWriter, SitlConfig, SitlService, TelemetrySnapshot,
+    InspectorService, JoystickService, LinkEvent, LinkInfo, LinkManager, LogService,
+    MissionService, MotorTestService, ParamReader, ParamService, ParamWriter, SitlConfig,
+    SitlService, SystemInputSource, TelemetrySnapshot,
 };
 use control_station_transport as transport;
 use control_station_vehicle_state::{FieldInfo, VehicleId, FIELDS};
@@ -179,6 +181,7 @@ fn main() {
     let logs_link = link.clone();
     let firmware_link = link.clone();
     let motor_link = link.clone();
+    let joystick_link = link.clone();
     let dronecan_link = link.clone();
     let sitl_link = link.clone();
     let app = tauri::Builder::default()
@@ -373,6 +376,34 @@ fn main() {
                 }
             });
 
+            // Joystick control. It reads RC ranges (RCn_MIN/MAX/TRIM, MNT_STAB_PAN) from the
+            // parameter cache and writes the mount parameters through the same writer.
+            let joystick_params = params.clone();
+            let reader: ParamReader = Arc::new(move |name| joystick_params.value(name));
+            let joystick = JoystickService::new(
+                joystick_link,
+                writer.clone(),
+                Box::new(SystemInputSource::new()),
+            )
+            .with_param_reader(reader);
+            let mut joystick_events = joystick.subscribe();
+            app.manage(joystick.clone());
+            let joystick_handle = handle.clone();
+            tauri::async_runtime::spawn(async move { joystick.run().await });
+            tauri::async_runtime::spawn(async move {
+                loop {
+                    match joystick_events.recv().await {
+                        Ok(state) => {
+                            if let Err(error) = joystick_handle.emit("joystick", state) {
+                                eprintln!("failed to emit joystick: {error}");
+                            }
+                        }
+                        Err(RecvError::Lagged(_)) => continue,
+                        Err(RecvError::Closed) => break,
+                    }
+                }
+            });
+
             let calibration = CalibrationService::new(calibration_link, writer);
             let mut calibration_events = calibration.subscribe();
             app.manage(calibration.clone());
@@ -511,6 +542,14 @@ fn main() {
             motor_cmds::motor_set_spin,
             motor_cmds::motor_watch_esc,
             motor_cmds::motor_status,
+            joystick_cmds::joystick_devices,
+            joystick_cmds::joystick_status,
+            joystick_cmds::joystick_start,
+            joystick_cmds::joystick_update,
+            joystick_cmds::joystick_stop,
+            joystick_cmds::joystick_watch,
+            joystick_cmds::joystick_save_profile,
+            joystick_cmds::joystick_load_profile,
             dronecan_cmds::dronecan_start,
             dronecan_cmds::dronecan_stop,
             dronecan_cmds::dronecan_status,
@@ -587,6 +626,9 @@ fn main() {
         if let tauri::RunEvent::Exit = event {
             if let Some(sitl) = app.try_state::<SitlService>() {
                 sitl.shutdown();
+            }
+            if let Some(joystick) = app.try_state::<JoystickService>() {
+                joystick.stop();
             }
         }
     });

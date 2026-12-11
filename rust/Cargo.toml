@@ -9,6 +9,7 @@ members = [
   "crates/speedlog",
   "crates/ardupilot-meta",
   "crates/params",
+  "crates/joystick",
   "crates/mission",
   "crates/mavftp",
   "crates/dronecan",

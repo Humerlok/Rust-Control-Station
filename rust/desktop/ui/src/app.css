@@ -249,3 +249,48 @@
 .rc-range { position: absolute; top: 0; bottom: 0; background: rgba(129, 161, 193, 0.5); border-radius: 6px; }
 .rc-marker { position: absolute; top: -2px; bottom: -2px; width: 3px; margin-left: -1px; background: var(--caution); }
 .cal-messages .message-list { max-height: 160px; }
+
+/* ---- Joystick setup pop-up (components/JoystickDialog.tsx) and its Actions row ---- */
+.joy-actions { align-items: center; }
+.joy-actions > .badge { flex: none; }
+.modal.joystick { width: min(1240px, 96vw); max-height: 92vh; display: flex; flex-direction: column; padding: 12px 14px; }
+.joy-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.joy-top h3 { margin-right: 4px; }
+.joy-top select { min-width: 200px; max-width: 280px; }
+.joy-top .toggle input { margin: 0; }
+.joy-profile { margin-left: auto; }
+.modal .joy-status { margin: 8px 0; min-height: 18px; font-size: 12px; overflow-wrap: anywhere; }
+.joy-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; min-height: 0; overflow: auto; }
+.joy-col { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.joy-row { display: grid; align-items: center; gap: 6px; min-height: 28px; }
+.joy-channel { grid-template-columns: 46px 250px 62px minmax(90px, 1fr) 62px 24px; }
+.joy-button { grid-template-columns: 46px 104px 62px 14px minmax(0, 1fr); }
+.joy-head { position: sticky; top: 0; z-index: 1; background: var(--panel); color: var(--text-dim); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+.joy-name { color: var(--text-strong); white-space: nowrap; }
+.joy-row select { width: 100%; height: 26px; padding: 0 4px; }
+.joy-row button { height: 26px; padding: 0 6px; }
+.joy-source, .joy-action { display: flex; align-items: center; gap: 4px; min-width: 0; flex-wrap: wrap; }
+.joy-source select:first-child { flex: 1 1 140px; width: auto; }
+.joy-source select:nth-child(2) { flex: 0 0 76px; width: 76px; }
+.joy-action select:first-child { flex: 1 1 130px; width: auto; }
+.joy-action select:not(:first-child) { flex: 1 1 100px; width: auto; }
+.joy-num { width: 62px; height: 26px; padding: 0 4px; }
+.joy-action .joy-num { flex: 0 0 66px; }
+.joy-row input[type="checkbox"] { margin: 0; justify-self: center; }
+.joy-bar { position: relative; height: 18px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.joy-fill { position: absolute; inset: 0 auto 0 0; background: var(--accent-strong); }
+.joy-bar.preview .joy-fill { background: var(--nord3); }
+.joy-bar > span { position: relative; display: block; text-align: center; font-size: 11px; line-height: 16px; font-family: var(--mono); color: var(--text-strong); }
+.joy-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); justify-self: center; }
+.joy-dot.on { background: var(--ok); border-color: var(--ok); }
+
+.joy-live { display: grid; gap: 6px; margin-bottom: 8px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+.joy-live-axes { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px 14px; }
+.joy-axis { display: grid; grid-template-columns: 58px 1fr 44px; align-items: center; gap: 6px; font-size: 12px; }
+.joy-axbar { position: relative; height: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+.joy-axbar::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--border); }
+.joy-axfill { position: absolute; top: 0; bottom: 0; background: var(--accent-strong); }
+.joy-live-buttons { display: flex; flex-wrap: wrap; gap: 4px; }
+.joy-chip { min-width: 22px; padding: 1px 6px; text-align: center; font-size: 11px; font-family: var(--mono); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-dim); }
+.joy-chip.on { background: var(--ok); border-color: var(--ok); color: var(--bg); }
+.joy-live-hint { margin: 0; font-size: 11px; }

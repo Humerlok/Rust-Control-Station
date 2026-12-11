@@ -6,6 +6,12 @@ mod dronecan_inspector;
 mod firmware;
 mod ftp;
 mod inspector;
+mod joystick;
+#[cfg(windows)]
+mod joystick_dinput;
+#[cfg(not(windows))]
+mod joystick_gilrs;
+mod joystick_input;
 mod logs;
 mod manager;
 mod mission;
@@ -20,6 +26,7 @@ pub use calibration::{
     CalState, CalibrationKind, CalibrationService, CalibrationState, ParamWriter, RadioCal,
 };
 pub use control_station_firmware::{BoardInfo, Firmware, ManifestEntry};
+pub use control_station_joystick::JoystickConfig;
 pub use control_station_mavftp::{DirEntry, FtpError};
 pub use control_station_mission::MissionItem;
 pub use dronecan::{
@@ -32,6 +39,21 @@ pub use ftp::{
     describe_errno, FtpProgress, FtpService, FtpServiceError, FtpTiming, PARAM_PCK_PATH,
 };
 pub use inspector::{InspectorField, InspectorMessage, InspectorService, InspectorSnapshot};
+pub use joystick::{
+    JoystickService, ParamReader, RELEASE_BURST, RELEASE_GAP, STALE_AFTER, TICK as JOYSTICK_TICK,
+};
+#[cfg(windows)]
+pub use joystick_dinput::DirectInputSource;
+#[cfg(not(windows))]
+pub use joystick_gilrs::GilrsSource;
+pub use joystick_input::InputSource;
+
+/// The joystick reader of this operating system: DirectInput on Windows, evdev elsewhere.
+#[cfg(windows)]
+pub type SystemInputSource = DirectInputSource;
+/// The joystick reader of this operating system: DirectInput on Windows, evdev elsewhere.
+#[cfg(not(windows))]
+pub type SystemInputSource = GilrsSource;
 pub use logs::{
     LogEntry, LogError, LogMethod, LogProgress, LogService, LogSource, LogTiming, LOG_DATA_LEN,
     LOG_DIR,
@@ -52,6 +74,6 @@ pub use sitl::{
     SitlStatus,
 };
 pub use types::{
-    ConnectionConfig, LinkError, LinkEvent, LinkInfo, LinkState, LinkStats, ReplayStatus,
-    TelemetrySnapshot, VehicleSummary,
+    AxisValue, ConnectionConfig, DeviceInfo, JoystickState, LinkError, LinkEvent, LinkInfo,
+    LinkState, LinkStats, ReplayStatus, TelemetrySnapshot, VehicleSummary,
 };

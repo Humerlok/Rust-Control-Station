@@ -651,3 +651,298 @@ export const idleSitl: SitlStatus = {
   failures: [],
   link: null,
 };
+
+// ---- Joystick (crates/joystick, crates/link/src/joystick.rs) ----
+// The JSON contract is camelCase with `type`-tagged enums; Rust pads/truncates to these sizes.
+
+export const JOYSTICK_CHANNELS = 18;
+export const JOYSTICK_BUTTONS = 16;
+
+export type AxisSource =
+  | { type: "none" }
+  | { type: "pass" }
+  | { type: "release" }
+  | { type: "axis"; code: number }
+  | { type: "hatUpDown" }
+  | { type: "hatLeftRight" }
+  | { type: "buttonAxis0" }
+  | { type: "buttonAxis1" };
+
+export type AxisSourceType = AxisSource["type"];
+
+export type ChannelConfig = { source: AxisSource; reverse: boolean; expo: number };
+
+export type ButtonAction =
+  | { type: "changeMode"; mode: string }
+  | { type: "setRelay"; relay: number }
+  | { type: "repeatRelay"; relay: number; repeat: number; time: number }
+  | { type: "setServo"; servo: number; pwm: number }
+  | { type: "repeatServo"; servo: number; pwm: number; repeat: number; delayMs: number }
+  | { type: "arm" }
+  | { type: "disarm" }
+  | { type: "digicamControl" }
+  | { type: "takeOff"; altitude: number }
+  | { type: "mountMode"; mode: number }
+  | { type: "togglePanStab" }
+  | { type: "gimbalPntTrack" }
+  | { type: "mountControl0" }
+  | { type: "buttonAxis0"; min: number; max: number }
+  | { type: "buttonAxis1"; min: number; max: number };
+
+export type ButtonActionType = ButtonAction["type"];
+
+/** `button` is the raw device button code; null means unassigned. */
+export type ButtonConfig = { button: number | null; action: ButtonAction };
+
+export type JoystickConfig = {
+  device: string | null;
+  elevons: boolean;
+  /** true sends MANUAL_CONTROL instead of RC_CHANNELS_OVERRIDE. */
+  manualControl: boolean;
+  channels: ChannelConfig[];
+  buttons: ButtonConfig[];
+};
+
+export type DeviceInfo = { name: string; axisCodes: number[]; buttonCodes: number[] };
+
+export type JoystickState = {
+  devices: DeviceInfo[];
+  device: string | null;
+  running: boolean;
+  watching: boolean;
+  /** Running, but the input is obsolete: the override is released until it returns. */
+  stale: boolean;
+  message: string;
+  axes: Array<{ code: number; value: number }>;
+  /** Codes of the buttons that are pressed. */
+  buttons: number[];
+  /** Hat [x, y], each -1, 0 or 1. */
+  pov: [number, number];
+  /** Output PWM (µs) per channel; 0 = channel not controlled. */
+  channels: number[];
+};
+
+export const idleJoystick: JoystickState = {
+  devices: [],
+  device: null,
+  running: false,
+  watching: false,
+  stale: false,
+  message: "",
+  axes: [],
+  buttons: [],
+  pov: [0, 0],
+  channels: [],
+};
+
+/** Choices offered in the UI, in the order of the legacy Mission Planner screen. */
+export const AXIS_SOURCE_LABELS: Array<{ type: AxisSourceType; label: string }> = [
+  { type: "none", label: "Not controlled (ignore)" },
+  { type: "axis", label: "Joystick axis" },
+  { type: "hatUpDown", label: "Hat up/down" },
+  { type: "hatLeftRight", label: "Hat left/right" },
+  { type: "buttonAxis0", label: "Button axis 1" },
+  { type: "buttonAxis1", label: "Button axis 2" },
+  { type: "pass", label: "Pass (hold at trim)" },
+  { type: "release", label: "Release to the pilot" },
+];
+
+export const BUTTON_ACTION_LABELS: Array<{ type: ButtonActionType; label: string }> = [
+  { type: "changeMode", label: "Change mode" },
+  { type: "setRelay", label: "Set relay (while pressed)" },
+  { type: "repeatRelay", label: "Repeat relay" },
+  { type: "setServo", label: "Set servo" },
+  { type: "repeatServo", label: "Repeat servo" },
+  { type: "arm", label: "Arm" },
+  { type: "disarm", label: "Disarm" },
+  { type: "digicamControl", label: "Digicam control" },
+  { type: "takeOff", label: "Take off" },
+  { type: "mountMode", label: "Mount mode" },
+  { type: "togglePanStab", label: "Toggle pan stabilize" },
+  { type: "gimbalPntTrack", label: "Gimbal point tracking" },
+  { type: "mountControl0", label: "Mount control (reset)" },
+  { type: "buttonAxis0", label: "Button axis 1" },
+  { type: "buttonAxis1", label: "Button axis 2" },
+];
+
+/** MAV_MOUNT_MODE values for the "mountMode" action. */
+export const MOUNT_MODES: Array<{ value: number; label: string }> = [
+  { value: 0, label: "Retract" },
+  { value: 1, label: "Neutral" },
+  { value: 2, label: "MAVLink targeting" },
+  { value: 3, label: "RC targeting" },
+  { value: 4, label: "GPS point" },
+  { value: 5, label: "System ID target" },
+  { value: 6, label: "Home location" },
+];
+
+/** Copters take off to a low hover by default, everything else to a safer cruise height (as the legacy screen). */
+export function defaultTakeOffAltitude(vehicleType: string): number {
+  return vehicleType === "Copter" ? 2 : 20;
+}
+
+export function defaultChannel(): ChannelConfig {
+  return { source: { type: "none" }, reverse: false, expo: 0 };
+}
+
+/** "Axis 3": a raw device code means nothing to a person, so axes are numbered by their place in the device's list. */
+export function axisName(code: number, codes: number[]): string {
+  const position = codes.indexOf(code);
+  return position < 0 ? `Axis ? (${code})` : `Axis ${position + 1}`;
+}
+
+/** "Button 5", numbered by place in the device's list like `axisName`. */
+export function buttonName(code: number, codes: number[]): string {
+  const position = codes.indexOf(code);
+  return position < 0 ? `Button ? (${code})` : `Button ${position + 1}`;
+}
+
+export function defaultAxisSource(type: AxisSourceType, axisCode = 0): AxisSource {
+  return type === "axis" ? { type, code: axisCode } : ({ type } as AxisSource);
+}
+
+/** The action of type `type` with its parameters at the values the legacy screen starts with. */
+export function defaultAction(type: ButtonActionType, vehicleType: string): ButtonAction {
+  switch (type) {
+    case "changeMode":
+      return { type, mode: "" };
+    case "setRelay":
+      return { type, relay: 0 };
+    case "repeatRelay":
+      return { type, relay: 0, repeat: 1, time: 1 };
+    case "setServo":
+      return { type, servo: 5, pwm: 1500 };
+    case "repeatServo":
+      return { type, servo: 5, pwm: 1500, repeat: 1, delayMs: 1000 };
+    case "takeOff":
+      return { type, altitude: defaultTakeOffAltitude(vehicleType) };
+    case "mountMode":
+      return { type, mode: 0 };
+    case "buttonAxis0":
+    case "buttonAxis1":
+      return { type, min: 1000, max: 2000 };
+    default:
+      return { type };
+  }
+}
+
+export function defaultButton(): ButtonConfig {
+  return { button: null, action: { type: "changeMode", mode: "" } };
+}
+
+export function defaultJoystickConfig(_vehicleType: string, device: string | null = null): JoystickConfig {
+  // Take-off altitude is the only vehicle-dependent default and is applied when that action is chosen (defaultAction),
+  // so the stored default buttons are the same for every vehicle.
+  return {
+    device,
+    elevons: false,
+    manualControl: false,
+    channels: Array.from({ length: JOYSTICK_CHANNELS }, defaultChannel),
+    buttons: Array.from({ length: JOYSTICK_BUTTONS }, defaultButton),
+  };
+}
+
+// ---- Validation of untrusted configs (localStorage, imported profile files) ----
+
+type Raw = Record<string, unknown>;
+const isObject = (value: unknown): value is Raw => typeof value === "object" && value !== null && !Array.isArray(value);
+const finite = (value: unknown, fallback: number): number => (typeof value === "number" && Number.isFinite(value) ? value : fallback);
+const integer = (value: unknown, fallback: number): number => Math.round(finite(value, fallback));
+
+function normalizeSource(raw: unknown): AxisSource {
+  if (!isObject(raw)) return { type: "none" };
+  switch (raw.type) {
+    case "pass":
+    case "release":
+    case "hatUpDown":
+    case "hatLeftRight":
+    case "buttonAxis0":
+    case "buttonAxis1":
+      return { type: raw.type };
+    case "axis":
+      return typeof raw.code === "number" && Number.isInteger(raw.code) && raw.code >= 0 ? { type: "axis", code: raw.code } : { type: "none" };
+    default:
+      return { type: "none" };
+  }
+}
+
+function normalizeAction(raw: unknown, vehicleType: string): ButtonAction {
+  if (!isObject(raw) || typeof raw.type !== "string") return defaultAction("changeMode", vehicleType);
+  const type = BUTTON_ACTION_LABELS.find((entry) => entry.type === raw.type)?.type;
+  if (!type) return defaultAction("changeMode", vehicleType);
+  const base = defaultAction(type, vehicleType);
+  switch (base.type) {
+    case "changeMode":
+      return { type: "changeMode", mode: typeof raw.mode === "string" ? raw.mode : "" };
+    case "setRelay":
+      return { type: "setRelay", relay: integer(raw.relay, base.relay) };
+    case "repeatRelay":
+      return {
+        type: "repeatRelay",
+        relay: integer(raw.relay, base.relay),
+        repeat: integer(raw.repeat, base.repeat),
+        time: finite(raw.time, base.time),
+      };
+    case "setServo":
+      return { type: "setServo", servo: integer(raw.servo, base.servo), pwm: integer(raw.pwm, base.pwm) };
+    case "repeatServo":
+      return {
+        type: "repeatServo",
+        servo: integer(raw.servo, base.servo),
+        pwm: integer(raw.pwm, base.pwm),
+        repeat: integer(raw.repeat, base.repeat),
+        delayMs: integer(raw.delayMs, base.delayMs),
+      };
+    case "takeOff":
+      return { type: "takeOff", altitude: finite(raw.altitude, base.altitude) };
+    case "mountMode":
+      return { type: "mountMode", mode: integer(raw.mode, base.mode) };
+    case "buttonAxis0":
+    case "buttonAxis1":
+      return { type: base.type, min: integer(raw.min, base.min), max: integer(raw.max, base.max) };
+    default:
+      return base;
+  }
+}
+
+/**
+ * Turns untrusted JSON into a well-formed config: always 18 channels and 16 buttons, invalid entries replaced by
+ * their defaults. Returns null when `raw` is not an object at all (nothing worth keeping).
+ */
+export function normalizeJoystickConfig(raw: unknown, vehicleType: string): JoystickConfig | null {
+  if (!isObject(raw)) return null;
+  const channels = Array.isArray(raw.channels) ? raw.channels : [];
+  const buttons = Array.isArray(raw.buttons) ? raw.buttons : [];
+  return {
+    device: typeof raw.device === "string" ? raw.device : null,
+    elevons: raw.elevons === true,
+    manualControl: raw.manualControl === true,
+    channels: Array.from({ length: JOYSTICK_CHANNELS }, (_, i) => {
+      const entry = channels[i];
+      if (!isObject(entry)) return defaultChannel();
+      return {
+        source: normalizeSource(entry.source),
+        reverse: entry.reverse === true,
+        expo: Math.max(-100, Math.min(100, integer(entry.expo, 0))),
+      };
+    }),
+    buttons: Array.from({ length: JOYSTICK_BUTTONS }, (_, i) => {
+      const entry = buttons[i];
+      if (!isObject(entry)) return defaultButton();
+      const code = entry.button;
+      return {
+        button: typeof code === "number" && Number.isInteger(code) && code >= 0 ? code : null,
+        action: normalizeAction(entry.action, vehicleType),
+      };
+    }),
+  };
+}
+
+/** Parses the text of an imported profile file; null when it is not JSON or not a profile. */
+export function parseJoystickProfile(text: string, vehicleType: string): JoystickConfig | null {
+  try {
+    return normalizeJoystickConfig(JSON.parse(text), vehicleType);
+  } catch {
+    return null;
+  }
+}

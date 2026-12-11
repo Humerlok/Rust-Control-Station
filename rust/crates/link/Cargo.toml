@@ -22,6 +22,24 @@ control-station-firmware = { path = "../firmware" }
 control-station-dronecan = { path = "../dronecan" }
 control-station-sitl = { path = "../sitl" }
 num-traits = "0.2"
+control-station-joystick = { path = "../joystick" }
+
+# Joystick input. Windows reads DirectInput, like Mission Planner did: it works while the window is
+# in the background, has 8 axes / 128 buttons / 4 hats and the real product names (the WGI backend
+# of `gilrs` delivered nothing inside the Tauri webview). Linux reads evdev through `gilrs-core`
+# (libudev), without the gamepad layer of `gilrs`: raw codes, per-device code lists, no dead zones.
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.62"
+features = [
+    "Win32_Devices_HumanInterfaceDevice",
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+[target.'cfg(not(windows))'.dependencies]
+gilrs-core = "0.6"
 
 [dev-dependencies]
 serde_json.workspace = true
