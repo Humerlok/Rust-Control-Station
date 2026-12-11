@@ -35,9 +35,19 @@ motor failure and restore, Stop with the process gone. Two fixes came out of it:
   for the "SERIAL0 on TCP port" line instead.
 - ArduPilot drops PARAM_REQUEST_READs beyond its short queue, so the probe asks in batches of 8.
 
+**Linux ARM64 (Jetson Orin, Cortex-A78AE, 2026-12-11):** the official `SITL_arm_linux_gnueabihf` build is a static
+32-bit ELF and runs here because this CPU/kernel accept AArch32 (the x86_64 build does not run, obviously). Verified:
+`tests/sitl_real.rs` with `SITL_E2E=stable` (download, start, TCP link, 48 SIM_ params, wind, motor failure, stop, process
+gone) and the real desktop app (`npm run tauri`): download, Start → Flight Data with live telemetry, SIM badge, GPS loss from
+the Failures grid shows "No fix", closing the window kills `arducopter`. Many 64-bit ARM computers cannot run 32-bit
+programs and there is no aarch64 SITL: the Firmware card shows an ARM warning, and a start that fails with ENOEXEC
+("Exec format error") adds a hint to use "Own executable…" (`launch_hint` in `link/src/sitl.rs`; mock: `/?mock=1&os=linux-arm`).
+Fixed: the start bar at the bottom of the page was squashed behind its button in a short window (`.sim-view > *` now
+does not shrink; the page scrolls).
+
 **Not verified yet:**
-- The desktop app end to end (`npm run tauri`): Start → Flight Data, the kill on app exit.
-- Linux builds.
+- Linux x86_64 (the build is only checked to be static; never run).
+- A 64-bit ARM computer without AArch32 (the hint text is unit-tested, the real failure was not seen).
 - Older 4.x builds and their fallback parameter names.
 
 Phase 2: realism of the models, Plane.

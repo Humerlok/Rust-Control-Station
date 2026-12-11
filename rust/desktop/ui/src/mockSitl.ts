@@ -133,7 +133,8 @@ function build(id: string, label: string, kind: SitlBuild["kind"], version: stri
 }
 
 // `?mock=1&os=linux` shows the Linux version list instead of the three Windows channels.
-const LINUX = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("os") === "linux";
+const OS = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("os") : null;
+const LINUX = OS === "linux" || OS === "linux-arm";
 
 export function createSitlMock({ connect, disconnect, emitStatus }: Deps): SitlMock {
   const listeners = new Set<(s: SitlStatus) => void>();
@@ -194,7 +195,7 @@ export function createSitlMock({ connect, disconnect, emitStatus }: Deps): SitlM
   return {
     sitlCatalog: async () => {
       await sleep(200);
-      const catalog: SitlCatalog = { platform: LINUX ? "linuxX64" : "windows", builds: builds(), frames: FRAMES, controls: CONTROLS, failures: FAILURES, error: null };
+      const catalog: SitlCatalog = { platform: OS === "linux-arm" ? "linuxArm" : LINUX ? "linuxX64" : "windows", builds: builds(), frames: FRAMES, controls: CONTROLS, failures: FAILURES, error: null };
       return catalog;
     },
     async sitlPrepare(id, force) {
