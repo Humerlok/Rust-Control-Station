@@ -32,7 +32,7 @@
       <ul class="transport-chips"><li>Serial / USB</li><li>TCP</li><li>UDP</li><li>WebSocket</li><li>Replay de log</li></ul>
       <p class="hero-note">Sem drone na bancada? Reveja um voo gravado a partir do log <code>.BIN</code>.</p>
     </div>
-    <figure class="hero-shot"><img src="../assets/flight-data.webp" alt="Flight Data"><figcaption>Flight Data, pronto para conectar.</figcaption></figure>
+    <figure class="hero-shot"><img src="../assets/hero-mapa.webp" alt="Flight Data com mapa de satélite, HUD e telemetria"><figcaption>Flight Data reproduzindo um voo gravado: mapa de satélite, HUD e telemetria ao vivo.</figcaption></figure>
   </section>
 
   <div class="beta-warning"><h3>⚠ Ainda é beta</h3><p>O Rust Control Station já foi testado em drone real, mas apenas com controladoras <strong>CubePilot Cube Orange</strong> e <strong>Cube Orange+</strong>. Em outras placas, valide cada função na bancada antes de voar. <a href="download.html">Leia o aviso completo nos downloads</a>.</p></div>
@@ -44,23 +44,29 @@
 
   <section class="feature">
       <div class="feature-copy"><p class="kicker">Flight Data</p><h2>Acompanhe o voo em tempo real.</h2><p>Mapa, HUD, bateria, GPS e alertas ao vivo, conectado direto no seu drone. Arme, troque de modo e comande a aeronave sem sair da tela.</p></div>
-      <figure><img src="../assets/flight-data.webp" alt="Flight Data"></figure>
+      <figure><img src="../assets/ilustracao-flight-data.webp" alt="Drone em voo com a trajetória sobre o terreno"></figure>
     </section><section class="feature flip">
       <div class="feature-copy"><p class="kicker">Flight Plan</p><h2>Planeje o voo antes dele acontecer.</h2><p>Desenhe a missão no mapa, defina waypoints, fence e rally, e grave no veículo num clique.</p></div>
-      <figure><img src="../assets/flight-plan.webp" alt="Flight Plan"></figure>
+      <figure><img src="../assets/ilustracao-flight-plan.webp" alt="Missão planejada com waypoints e cerca no mapa"></figure>
     </section>
 
   <section class="section">
     <p class="kicker">Setup e Config</p><h2>A bancada inteira, num lugar só.</h2>
     <p class="section-lead">Tudo que você faz antes de decolar, sem trocar de programa:</p>
-    <figure class="wide-shot"><img src="../assets/parameters.webp" alt="Parameters"></figure>
+    <figure class="wide-shot"><img src="../assets/parametros.webp" alt="Tela de parâmetros com descrições, unidades e faixas"></figure>
     <div class="cards"><article><h3>Calibration</h3><p>Acelerômetro, bússola, rádio, ESC e mais, guiado passo a passo.</p></article><article><h3>DroneCAN</h3><p>Veja cada nó do barramento CAN, edite parâmetros, atualize o firmware do nó.</p></article><article><h3>Firmware</h3><p>Grave o ArduPilot na placa.</p></article><article><h3>Parameters</h3><p>Cada parâmetro com descrição detalhada, unidade e faixa válida — com backup e comparação.</p></article><article><h3>Motor Test</h3><p>Gire cada motor, confira ordem, sentido e RPM.</p></article><article><h3>MAVFTP e Inspector</h3><p>Arquivos do veículo e cada mensagem MAVLink, ao vivo.</p></article></div>
   </section>
 
   <section class="feature speedlog-feature">
     <div class="feature-copy"><p class="kicker">Ferramenta incluída</p><h2>SpeedLOG: leia a história que o log conta.</h2><p>Um analisador de logs completo, dentro do programa. Baixe o log direto do seu drone, plote qualquer campo, dê zoom no momento que importa e veja modos, mensagens e parâmetros — em português ou inglês, offline.</p></div>
-    <figure><img src="../assets/speedlog.webp" alt="SpeedLOG"></figure>
+    <figure><img src="../assets/speedlog-plot.webp" alt="SpeedLOG plotando roll e corrente da bateria com os modos de voo"></figure>
   </section>
+
+  <section class="feature flip">
+    <div class="feature-copy"><p class="kicker">Ferramenta incluída</p><h2>Simulador: voe aqui antes de voar lá fora.</h2><p>Um simulador SITL completo dentro do programa. Escolha o frame e o modelo do veículo, marque o ponto de decolagem no mapa, ajuste vento e condições de GPS — e, com ele voando, injete falhas: motor fora, perda e jamming de GPS, falhas de bússola, barômetro e IMU, vibração. Quebre na simulação para não quebrar no campo.</p></div>
+    <figure><img src="../assets/ilustracao-simulador.webp" alt="Drone dentro de uma cúpula de simulação"></figure>
+  </section>
+  <figure class="wide-shot"><img src="../assets/simulador-falhas.webp" alt="Painel de injeção de falhas do simulador"></figure>
 
   <section class="section">
     <h2>Conecta do seu jeito</h2>

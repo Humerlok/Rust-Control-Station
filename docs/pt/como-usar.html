@@ -36,6 +36,7 @@
       <p>Flight</p>
       <a href="#flight-data">Flight Data</a>
       <a href="#flight-plan">Flight Plan</a>
+      <a href="#simulation">Simulation</a>
       <p>Setup</p>
       <a href="#calibration">Calibration</a>
       <a href="#motor-test">Motor Test</a>
@@ -66,7 +67,7 @@
       <article id="flight-data">
         <h2>Flight Data</h2>
         <p class="when">Flight · a tela de voo, onde você passa o voo inteiro.</p>
-        <figure><img src="../assets/flight-data.webp" alt="Tela Flight Data do Rust Control Station, sem conexão"><figcaption>Flight Data sem conexão: mapa, HUD em “NO LINK”, Quick View e painel de ações desabilitados.</figcaption></figure>
+        <figure><img src="../assets/hero-mapa.webp" alt="Tela Flight Data do Rust Control Station, sem conexão"><figcaption>Flight Data reproduzindo um voo gravado: mapa de satélite com a trajetória, HUD, Quick View e mensagens.</figcaption></figure>
         <ul>
           <li><strong>Mapa</strong> em satélite ou ruas, com o rastro do voo, o botão <em>Follow</em> para seguir o veículo e <em>Clear track</em> para limpar o rastro.</li>
           <li><strong>HUD</strong> com horizonte artificial, modo de voo em destaque (fica vermelho por 2 s quando muda), rumo, velocidade, altitude e bateria.</li>
@@ -88,6 +89,23 @@
           <li><strong>Write</strong> envia o plano para o veículo; <strong>Read</strong> baixa o que já está gravado nele. <strong>Load file</strong> e <strong>Save file</strong> guardam o plano em arquivo, para reusar depois.</li>
         </ol>
         <p>Depois de escrever, volte ao Flight Data e confira a missão desenhada no mapa antes de armar.</p>
+      </article>
+
+      <article id="simulation">
+        <h2>Simulation</h2>
+        <p class="when">Flight · um simulador SITL completo, sem precisar do veículo.</p>
+        <figure><img src="../assets/simulador-setup.webp" alt="Configuração da simulação: firmware, frame, modelo e local de decolagem"><figcaption>Configuração da simulação: canal de firmware, frame, modelo do veículo e ponto de decolagem no mapa.</figcaption></figure>
+        <ol>
+          <li>Escolha o <strong>firmware</strong>: Stable, Beta, Dev (latest) ou um executável seu. No Windows, o programa baixa as mesmas builds SITL que o Mission Planner usa.</li>
+          <li>Escolha o <strong>frame</strong> — Quad, Hexa, Octa, Y6 e Octa-quad coaxial, nos layouts X, +, CW e DJI — e o <strong>modelo</strong>, inclusive modelos JSON seus.</li>
+          <li>Marque o <strong>local de decolagem</strong> clicando no mapa ou arrastando o marcador, com altitude e heading.</li>
+          <li>Ajuste <strong>vento</strong> (velocidade e direção) e <strong>GPS</strong> (satélites e ruído de posição) e clique em <strong>Start simulation</strong>. O veículo conecta como um de verdade — voe pelo Flight Data e pelo Flight Plan.</li>
+        </ol>
+        <figure><img src="../assets/simulador-falhas.webp" alt="Simulação ao vivo com injeção de falhas"><figcaption>Com a simulação rodando: injete falhas e veja o veículo reagir.</figcaption></figure>
+        <ul>
+          <li><strong>Falhas</strong>: derrube motores individuais com controle do empuxo restante, perda, glitch e jamming de GPS, perda de RC, falha de bússola, barômetro falho ou congelado, falha de IMU e vibração alta — além dos distúrbios <em>Shove</em> e <em>Twist</em>.</li>
+          <li><strong>Ajustes ao vivo</strong>: vento e turbulência, ruído dos sensores (acelerômetro, giroscópio, barômetro, bússola), frequência de vibração por eixo, tensão da bateria e aceleração da simulação, tudo mudável em pleno voo.</li>
+        </ul>
       </article>
 
       <article id="calibration">
@@ -187,7 +205,7 @@
       <article id="speedlog">
         <h2>SpeedLOG</h2>
         <p class="when">Tools · ler o log do voo depois que ele acontece.</p>
-        <figure><img src="../assets/speedlog.webp" alt="Tela SpeedLOG"><figcaption>SpeedLOG: abra um log do disco ou baixe direto do veículo conectado.</figcaption></figure>
+        <figure><img src="../assets/speedlog-plot.webp" alt="Tela SpeedLOG"><figcaption>SpeedLOG: abra um log do disco ou baixe direto do veículo conectado.</figcaption></figure>
         <ol>
           <li><strong>Open log…</strong> abre um <code>.BIN</code> DataFlash do disco; <strong>Vehicle logs…</strong> lista e baixa os logs do veículo conectado. Nada é enviado para a internet.</li>
           <li>Marque os campos na barra lateral para plotar — instâncias aparecem separadas (<code>IMU[0]</code>, <code>IMU[1]</code>) e cada painel aceita até 8 traços.</li>
