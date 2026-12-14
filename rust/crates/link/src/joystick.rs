@@ -564,7 +564,16 @@ impl JoystickService {
         // The vehicle is re-checked every tick, never assumed.
         let current = match self.shared.link.selected_vehicle() {
             Ok((id, _)) => id,
-            Err(_) => return self.drop_control(inner, "Released: vehicle lost"),
+            Err(_) => {
+                // The link event and this tick race: say "link lost" whenever the link is
+                // down, so the message does not depend on which one is seen first.
+                let message = if self.shared.link.link_info().state == LinkState::Connected {
+                    "Released: vehicle lost"
+                } else {
+                    "Released: link lost"
+                };
+                return self.drop_control(inner, message);
+            }
         };
         if inner.vehicle != Some(current) {
             return self.drop_control(inner, "Released: vehicle changed");
