@@ -1,25 +1,27 @@
 # Rust Control Station — Beta
 
-Versão beta para testes. Pode ter erros: **não use em voo real sem validar antes.**
+*[Versão em português](BETA.pt.md)*
 
-## Baixar
+Beta version for testing. It may have bugs: **do not use it on a real flight without validating it first.**
 
-Abra a página de Releases do repositório e baixe o arquivo do seu sistema:
+## Download
+
+Open the repository's Releases page and download the file for your system:
 
 https://github.com/humerlok/rust-control-station/releases
 
-| Sistema | Arquivo |
+| System | File |
 |---|---|
-| Windows | `*-setup.exe` (ou `.msi`), x64 ou arm64 |
+| Windows | `*-setup.exe` (or `.msi`), x64 or arm64 |
 | Debian / Ubuntu | `.deb` |
 | Fedora | `.rpm` |
-| Outras distros Linux | `.AppImage` |
+| Other Linux distros | `.AppImage` |
 
-Cada versão tem instaladores **x86_64** (PCs comuns) e **ARM64** (Raspberry Pi, Jetson, Windows em ARM). O nome do arquivo indica a arquitetura: `x64`/`amd64`/`x86_64` ou `arm64`/`aarch64`/`ARM64`.
+Each version has **x86_64** installers (regular PCs) and **ARM64** installers (Raspberry Pi, Jetson, Windows on ARM). The file name shows the architecture: `x64`/`amd64`/`x86_64` or `arm64`/`aarch64`/`ARM64`.
 
-## Instalar
+## Install
 
-**Windows:** execute o `.exe`. O SmartScreen vai avisar "app desconhecido", porque o instalador não é assinado. Clique em *Mais informações* e depois em *Executar assim mesmo*. O WebView2 já vem no Windows 10/11 atualizado.
+**Windows:** run the `.exe`. SmartScreen will warn about an "unknown app" because the installer is not signed. Click *More info* and then *Run anyway*. WebView2 already ships with an up-to-date Windows 10/11.
 
 **Debian / Ubuntu:**
 ```bash
@@ -37,50 +39,50 @@ chmod +x Rust.Control.Station_*.AppImage
 ./Rust.Control.Station_*.AppImage
 ```
 
-**Linux, porta serial:** para conectar por USB, adicione seu usuário ao grupo da serial e faça logout/login:
+**Linux, serial port:** to connect over USB, add your user to the serial group and log out/in:
 ```bash
 sudo usermod -aG dialout $USER      # Debian/Ubuntu
 sudo usermod -aG dialout,lock $USER # Fedora
 ```
 
-## Testar sem drone
+## Try it without a drone
 
-Em *Connect*, escolha o tipo **Replay (log)**. Ele precisa de um arquivo `.BIN` do ArduPilot, que não vem no instalador. Ao escolher o tipo, abre a janela do sistema para você selecionar o arquivo (depois, o botão ao lado troca o log); em seguida clique em *Connect*.
+In *Connect*, choose the **Replay (log)** type. It needs an ArduPilot `.BIN` file, which does not come with the installer. When you pick the type, the system file dialog opens so you can select the file (afterwards, the button next to it changes the log); then click *Connect*.
 
-Com o log tocando, aparece uma barra de reprodução embaixo do mapa em *Flight Data*: play/pause, a linha do tempo (arraste para voltar ou avançar no voo), o tempo decorrido e a velocidade (0,5x, 1x, 1,5x, 2x). Ao chegar ao fim, o play recomeça o log.
+While the log plays, a playback bar appears under the map in *Flight Data*: play/pause, the timeline (drag to go back or forward in the flight), elapsed time and speed (0.5x, 1x, 1.5x, 2x). At the end, play restarts the log.
 
-## O que testar
+## What to test
 
-- Conexão (serial, TCP, UDP) e tela Flight Data
-- Parâmetros: baixar, editar, salvar e carregar `.param`
-- Calibração, Extended Tuning e MAVLink Inspector
-- Planejamento de missão: enviar e baixar
-- MAVFTP e gravação de firmware (**só testado com bootloader falso, não grave em placa importante**)
+- Connection (serial, TCP, UDP) and the Flight Data screen
+- Parameters: download, edit, save and load `.param`
+- Calibration, Extended Tuning and MAVLink Inspector
+- Mission planning: upload and download
+- MAVFTP and firmware flashing (**only tested against a fake bootloader, do not flash a board you care about**)
 
-## Novidades desta versão
+## What is new in this version
 
-- **Salvar arquivo**: Download no MAVFTP, *Save file* no Flight Plan e *Save to file* em Parameters abrem uma janela para escolher onde salvar.
-- **MAVFTP**: os atalhos em *Places* agora mostram só as pastas que existem no veículo.
-- **Quick View**: as opções do Mission Planner, agrupadas por categoria (inclui o 2º GPS: `GPS2 satellites`, `GPS2 fix type`, `GPS2 HDOP`...).
-- **HUD**: modo de voo em destaque; fica vermelho por 2 s quando muda.
-- **Mensagens**: alertas, erros críticos e PreArm aparecem numa faixa colorida na parte de baixo do mapa (vermelho, laranja, amarelo).
-- **Vários veículos/componentes**: o seletor ao lado da conexão lista todos os SYSID/componentes (ex.: `1-1 QUADROTOR`, `1-154 GIMBAL`), e um aviso aparece quando há mais de um SYSID.
+- **Save file**: Download in MAVFTP, *Save file* in Flight Plan and *Save to file* in Parameters open a dialog to choose where to save.
+- **MAVFTP**: the *Places* shortcuts now show only the folders that exist on the vehicle.
+- **Quick View**: the Mission Planner options, grouped by category (includes the 2nd GPS: `GPS2 satellites`, `GPS2 fix type`, `GPS2 HDOP`...).
+- **HUD**: flight mode highlighted; it turns red for 2 s when it changes.
+- **Messages**: alerts, critical errors and PreArm show in a coloured strip at the bottom of the map (red, orange, yellow).
+- **Several vehicles/components**: the selector next to the connection lists every SYSID/component (e.g. `1-1 QUADROTOR`, `1-154 GIMBAL`), and a warning appears when there is more than one SYSID.
 
-## Reportar problemas
+## Report problems
 
-Abra uma issue em https://github.com/humerlok/rust-control-station/issues com:
-- versão (nome do arquivo baixado) e sistema operacional
-- passos para reproduzir
-- placa/firmware usados e o que apareceu na tela
+Open an issue at https://github.com/humerlok/rust-control-station/issues with:
+- version (the downloaded file name) and operating system
+- steps to reproduce
+- board/firmware used and what showed on screen
 
-## Gerar uma nova versão (mantenedor)
+## Make a new version (maintainer)
 
-1. Ajuste `version` em `rust/Cargo.toml`, `rust/desktop/src-tauri/tauri.conf.json` e `rust/desktop/ui/package.json`.
-2. Faça commit e envie a tag:
+1. Set `version` in `rust/Cargo.toml`, `rust/desktop/src-tauri/tauri.conf.json` and `rust/desktop/ui/package.json`.
+2. Commit and push the tag:
    ```bash
    git tag beta-0.1.0
    git push origin beta-0.1.0
    ```
-3. Acompanhe na aba *Actions*. Em cerca de 15–25 min os instaladores aparecem em *Releases*, marcados como pré-lançamento.
+3. Follow it in the *Actions* tab. In about 15–25 min the installers appear in *Releases*, marked as pre-release.
 
-Para só testar o build sem publicar, use *Actions → Beta release → Run workflow*. Os arquivos ficam como artefatos da execução.
+To only test the build without publishing, use *Actions → Beta release → Run workflow*. The files are kept as artifacts of the run.
