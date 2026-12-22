@@ -6,7 +6,7 @@ use std::{
     future::Future,
     net::SocketAddr,
     pin::Pin,
-    sync::{Arc, Mutex},
+    sync::{Arc, Mutex, OnceLock},
     time::Duration,
 };
 
@@ -113,7 +113,16 @@ impl Connection {
 pub async fn open(endpoint: &Endpoint) -> Result<Connection, TransportError> {
     let description = endpoint.to_string();
     match endpoint {
-        Endpoint::Serial { port, baud } => open_serial(port, *baud, description),
+        Endpoint::Serial { port, baud } => match SERIAL_BACKEND.get() {
+            Some(backend) => backend
+                .open(port, *baud)
+                .await
+                .map(|connection| Connection {
+                    description,
+                    ..connection
+                }),
+            None => open_serial(port, *baud, description),
+        },
         Endpoint::Tcp { host, port } => open_tcp(host, *port, description).await,
         Endpoint::Udp { port } => open_udp_server(*port, description).await,
         Endpoint::UdpClient { host, port } => open_udp_client(host, *port, description).await,
@@ -130,7 +139,29 @@ pub struct SerialPortInfo {
     pub pid: Option<u16>,
 }
 
+/// Serial ports the operating system does not expose as files. Android without root only gives USB
+/// devices through its Java API, so the phone app supplies the ports from there.
+pub trait SerialBackend: Send + Sync {
+    fn list(&self) -> Vec<SerialPortInfo>;
+    fn open<'a>(
+        &'a self,
+        port: &'a str,
+        baud: u32,
+    ) -> BoxFuture<'a, Result<Connection, TransportError>>;
+}
+
+static SERIAL_BACKEND: OnceLock<Box<dyn SerialBackend>> = OnceLock::new();
+
+/// Replaces the operating system's serial ports for the whole process. Only the first call counts;
+/// returns whether this one did. The desktop app never calls it.
+pub fn set_serial_backend(backend: impl SerialBackend + 'static) -> bool {
+    SERIAL_BACKEND.set(Box::new(backend)).is_ok()
+}
+
 pub fn list_serial_ports() -> Vec<SerialPortInfo> {
+    if let Some(backend) = SERIAL_BACKEND.get() {
+        return backend.list();
+    }
     let mut ports: Vec<_> = tokio_serial::available_ports()
         .unwrap_or_default()
         .into_iter()
