@@ -4,6 +4,7 @@
  */
 import { useState } from "react";
 import type { TreeNode } from "../paramUtils";
+import { Icon } from "../icons/Icon";
 
 type Props = {
   nodes: TreeNode[];
@@ -31,7 +32,7 @@ function Branch({ node, depth, selected, expanded, toggle, onSelect }: {
           disabled={node.children.length === 0}
           onClick={() => toggle(node.key)}
         >
-          {node.children.length === 0 ? "" : open ? "▾" : "▸"}
+          {node.children.length > 0 && <Icon name={open ? "chevron-down" : "chevron-right"} size={12} />}
         </button>
         <button className="tree-label" onClick={() => onSelect(node.key)}>
           {node.label}

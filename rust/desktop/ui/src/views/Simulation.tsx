@@ -15,6 +15,7 @@ import { RunPanel } from "../components/sim/RunPanel";
 import { loadSetting, saveSetting } from "../storage";
 import type { LinkInfo, SitlBinary, SitlCatalog, SitlHome, SitlModel, SitlStartRequest } from "../types";
 import type { SitlLive } from "../useSitl";
+import { Icon } from "../icons/Icon";
 import "../sim.css";
 
 type Props = {
@@ -258,6 +259,7 @@ export function Simulation({ sitl, link, notify, onFlightData }: Props) {
             <header>
               <h2>Firmware</h2>
               <button onClick={() => loadCatalog(true)} disabled={catalogBusy} title="Read the list of builds again from firmware.ardupilot.org">
+                <Icon name="refresh" />
                 {catalogBusy ? "Refreshing…" : "Refresh"}
               </button>
             </header>
@@ -418,12 +420,12 @@ export function Simulation({ sitl, link, notify, onFlightData }: Props) {
               )}
               {model?.errors.map((e) => (
                 <p key={e} className="err-text status-line">
-                  ✖ {e}
+                  <Icon name="error" /> {e}
                 </p>
               ))}
               {model?.warnings.map((w) => (
                 <p key={w} className="warn-text status-line">
-                  ⚠ {w}
+                  <Icon name="warning" /> {w}
                 </p>
               ))}
               {model && model.ignored.length > 0 && (
@@ -559,7 +561,8 @@ export function Simulation({ sitl, link, notify, onFlightData }: Props) {
         </div>
         <span className="spacer" />
         <button className="primary sim-start" disabled={blocked !== null || active || starting} onClick={() => void start(buildRequest())}>
-          {starting || active ? "Starting…" : "▶ Start simulation"}
+          <Icon name="play" />
+          {starting || active ? "Starting…" : "Start simulation"}
         </button>
       </div>
 

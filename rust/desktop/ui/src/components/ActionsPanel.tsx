@@ -9,6 +9,7 @@ import type { ActionInfo, Telemetry } from "../types";
 import { useJoystick } from "../useJoystick";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { JoystickDialog } from "./JoystickDialog";
+import { Icon, type IconName } from "../icons/Icon";
 
 type Result = { ok: boolean; text: string };
 
@@ -98,10 +99,11 @@ export function ActionsPanel({ telemetry, notify }: Props) {
     await run(action.label, () => api.doAction(action.name));
   }
 
-  const quick = (name: string) => {
+  const quick = (name: string, icon: IconName) => {
     const handler = quickMode(name);
     return (
       <button disabled={!enabled || !handler} onClick={handler}>
+        <Icon name={icon} />
         {name}
       </button>
     );
@@ -124,9 +126,11 @@ export function ActionsPanel({ telemetry, notify }: Props) {
       <div className="actions-body">
         <div className="row">
           <button className="ok" disabled={!enabled} onClick={arm}>
+            <Icon name="arm" />
             Arm
           </button>
           <button className="danger" disabled={!enabled} onClick={() => setPending({ kind: "disarm" })}>
+            <Icon name="disarm" />
             Disarm
           </button>
         </div>
@@ -146,9 +150,9 @@ export function ActionsPanel({ telemetry, notify }: Props) {
         </div>
 
         <div className="row">
-          {quick("Auto")}
-          {quick("RTL")}
-          {quick("Loiter")}
+          {quick("Auto", "auto")}
+          {quick("RTL", "rtl")}
+          {quick("Loiter", "loiter")}
         </div>
 
         <div className="row">
@@ -161,9 +165,11 @@ export function ActionsPanel({ telemetry, notify }: Props) {
             onChange={(e) => setWaypoint(e.target.value)}
           />
           <button disabled={!enabled || !seqValid} onClick={() => run(`Set WP ${seq}`, () => api.setWaypoint(seq))}>
+            <Icon name="set-wp" />
             Set WP
           </button>
           <button disabled={!enabled} onClick={() => run("Restart mission", () => api.restartMission())}>
+            <Icon name="restart-mission" />
             Restart Mission
           </button>
         </div>
@@ -177,12 +183,16 @@ export function ActionsPanel({ telemetry, notify }: Props) {
             ))}
           </select>
           <button className={selectedAction?.danger ? "danger" : ""} disabled={!enabled || !selectedAction} onClick={startAction}>
+            <Icon name="action" />
             Do Action
           </button>
         </div>
 
         <div className="row joy-actions">
-          <button onClick={() => setJoystickOpen(true)}>Joystick</button>
+          <button onClick={() => setJoystickOpen(true)}>
+            <Icon name="joystick" />
+            Joystick
+          </button>
           <span
             className={`badge ${joystick.running ? (joystick.stale ? "warn" : "ok") : ""}`}
             role="status"
@@ -193,6 +203,7 @@ export function ActionsPanel({ telemetry, notify }: Props) {
           </span>
           {joystick.running && (
             <button className="danger" onClick={stopJoystick}>
+              <Icon name="stop" />
               Stop
             </button>
           )}

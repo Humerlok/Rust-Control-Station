@@ -22,6 +22,7 @@ import type {
   SpeedLogTrace,
   SpeedLogType,
 } from "../types";
+import { Icon, Illustration } from "../icons/Icon";
 import "../speedlog.css";
 
 type Tab = "plot" | "params" | "messages";
@@ -304,6 +305,7 @@ export function SpeedLog({ active, connected, notify }: Props) {
     <div className="sl-view">
       <div className="sl-toolbar">
         <button className="primary" onClick={openFile} disabled={!!busy}>
+          <Icon name="folder" />
           Open log…
         </button>
         <button
@@ -311,6 +313,7 @@ export function SpeedLog({ active, connected, notify }: Props) {
           disabled={!connected || !!busy}
           title={connected ? "List and download the connected vehicle's logs" : "Connect to a vehicle to list its logs"}
         >
+          <Icon name="download" />
           Vehicle logs…
         </button>
         {info && (
@@ -339,7 +342,8 @@ export function SpeedLog({ active, connected, notify }: Props) {
                 </button>
                 <div className="sl-menu-wrap">
                   <button onClick={() => setPresetsOpen((v) => !v)} aria-expanded={presetsOpen} disabled={presets.length === 0}>
-                    Presets ▾
+                    Presets
+                    <Icon name="chevron-down" size={12} />
                   </button>
                   {presetsOpen && (
                     <ul className="sl-menu" role="menu">
@@ -380,6 +384,7 @@ export function SpeedLog({ active, connected, notify }: Props) {
 
       {!info ? (
         <div className="panel sl-empty">
+          <Illustration name="empty-log" />
           <h1>SpeedLOG</h1>
           <p>Offline viewer for ArduPilot DataFlash (.bin) logs. Nothing is plotted until you pick it.</p>
           <p className="dim">
@@ -390,9 +395,11 @@ export function SpeedLog({ active, connected, notify }: Props) {
           </p>
           <div className="sl-empty-actions">
             <button className="primary" onClick={openFile} disabled={!!busy}>
+              <Icon name="folder" />
               Open log…
             </button>
             <button onClick={() => setLogsOpen(true)} disabled={!connected || !!busy}>
+              <Icon name="download" />
               Vehicle logs…
             </button>
           </div>

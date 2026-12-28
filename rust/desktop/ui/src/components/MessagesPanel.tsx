@@ -1,5 +1,6 @@
 /** Flight Data message log: all STATUSTEXT lines, newest first, colour-coded by MAV_SEVERITY, with a Clear button. */
 import type { StatusText } from "../types";
+import { Icon } from "../icons/Icon";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -23,6 +24,7 @@ export function MessagesPanel({ messages, onClear }: Props) {
       <header>
         <h2>Messages</h2>
         <button onClick={onClear} disabled={messages.length === 0}>
+          <Icon name="clear" />
           Clear
         </button>
       </header>

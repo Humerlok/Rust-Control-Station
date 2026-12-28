@@ -25,6 +25,7 @@
 .ftp-row:hover { background: var(--panel-raised); }
 .ftp-row.selected { background: var(--panel-raised); border-left-color: var(--accent); }
 .ftp-row .name { font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ftp-row .name .icon { margin-right: 6px; }
 .ftp-row .name.dir { color: var(--nord13); }
 .ftp-row .num { text-align: right; font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
 .ftp-row .when { font-family: var(--mono); font-size: 12px; color: var(--text-dim); }

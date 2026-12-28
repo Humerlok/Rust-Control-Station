@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import type { FtpEntry, FtpProgress } from "../types";
+import { Icon } from "../icons/Icon";
 import "../mavftp.css";
 
 type Props = { connected: boolean; active: boolean; notify: (text: string, ok: boolean) => void };
@@ -236,6 +237,7 @@ export function MavFtp({ connected, active: shown, notify }: Props) {
     <div className="ftp">
       <div className="ftp-toolbar">
         <button disabled={disabled || dir === "/"} onClick={() => void load(parentOf(dir))} title="Up one level">
+          <Icon name="arrow-up" />
           Up
         </button>
         <input
@@ -248,6 +250,7 @@ export function MavFtp({ connected, active: shown, notify }: Props) {
           spellCheck={false}
         />
         <button disabled={disabled} onClick={() => void load(dir)}>
+          <Icon name="refresh" />
           Refresh
         </button>
         <span className="sep" />
@@ -261,6 +264,7 @@ export function MavFtp({ connected, active: shown, notify }: Props) {
           New folder
         </button>
         <button disabled={disabled} onClick={() => fileInput.current?.click()}>
+          <Icon name="upload" />
           Upload…
         </button>
         <label className="inline" title="Ask the vehicle for the CRC32 of the uploaded file and compare it">
@@ -268,6 +272,7 @@ export function MavFtp({ connected, active: shown, notify }: Props) {
         </label>
         <span className="sep" />
         <button disabled={disabled || !selectedEntry || selectedEntry.isDir} onClick={() => void download()}>
+          <Icon name="download" />
           Download
         </button>
         <button disabled={disabled || !selectedEntry || selectedEntry.isDir} onClick={() => void checksum()}>
@@ -284,6 +289,7 @@ export function MavFtp({ connected, active: shown, notify }: Props) {
           Rename
         </button>
         <button className="danger" disabled={disabled || !selectedEntry} onClick={() => selectedEntry && setPending({ kind: "delete", entry: selectedEntry })}>
+          <Icon name="trash" />
           Delete
         </button>
         <span className="spacer" />
@@ -298,7 +304,9 @@ export function MavFtp({ connected, active: shown, notify }: Props) {
       {error && (
         <div className="ftp-error" role="alert">
           <span>{error}</span>
-          <button onClick={() => setError(null)} aria-label="Dismiss">✕</button>
+          <button onClick={() => setError(null)} aria-label="Dismiss">
+            <Icon name="close" size={14} />
+          </button>
         </div>
       )}
 
@@ -326,7 +334,10 @@ export function MavFtp({ connected, active: shown, notify }: Props) {
               onClick={() => setSelected(entry.name)}
               onDoubleClick={() => (entry.isDir ? void load(join(dir, entry.name)) : void download())}
             >
-              <span className={`name ${entry.isDir ? "dir" : ""}`}>{entry.isDir ? `▸ ${entry.name}/` : entry.name}</span>
+              <span className={`name ${entry.isDir ? "dir" : ""}`}>
+                <Icon name={entry.isDir ? "folder" : "file"} />
+                {entry.isDir ? `${entry.name}/` : entry.name}
+              </span>
               <span className="num">{entry.isDir ? "" : formatSize(entry.size)}</span>
               <span className="when">{formatTime(entry.modified)}</span>
             </div>

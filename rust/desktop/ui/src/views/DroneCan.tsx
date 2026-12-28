@@ -10,6 +10,7 @@ import { droneCanSource } from "../components/inspector/useInspector";
 import type { DroneCanNode, NodeImageInfo, Telemetry } from "../types";
 import { useDroneCan } from "../useDroneCan";
 import { InspectorPanel } from "./Inspector";
+import { Icon } from "../icons/Icon";
 import "../dronecan.css";
 
 type Props = {
@@ -107,6 +108,7 @@ export function DroneCan({ telemetry, active, notify }: Props) {
           </select>
         </label>
         <button className={state.active ? "" : "primary"} disabled={busy || (!connected && !state.active)} onClick={toggle}>
+          <Icon name={state.active ? "disconnect" : "connect"} />
           {state.active ? "Disconnect" : "Connect"}
         </button>
         <label className="toggle" title="Hand out node ids to devices that ask for one (dynamic node allocation)">

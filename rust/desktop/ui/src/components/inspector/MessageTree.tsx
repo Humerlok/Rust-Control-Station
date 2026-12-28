@@ -11,6 +11,7 @@ import {
   messageKey,
   type SystemGroup,
 } from "./inspectorUtils";
+import { Icon } from "../../icons/Icon";
 
 function PinIcon({ filled }: { filled: boolean }) {
   return (
@@ -145,7 +146,7 @@ export function MessageTree({
             aria-expanded={isOpen(system.key)}
             onClick={() => onToggle(system.key)}
           >
-            <span className="insp-caret">{isOpen(system.key) ? "▾" : "▸"}</span>
+            <span className="insp-caret"><Icon name={isOpen(system.key) ? "chevron-down" : "chevron-right"} size={10} /></span>
             {originLabel} {system.systemId}
           </button>
           {isOpen(system.key) &&
@@ -156,7 +157,7 @@ export function MessageTree({
                   aria-expanded={isOpen(component.key)}
                   onClick={() => onToggle(component.key)}
                 >
-                  <span className="insp-caret">{isOpen(component.key) ? "▾" : "▸"}</span>
+                  <span className="insp-caret"><Icon name={isOpen(component.key) ? "chevron-down" : "chevron-right"} size={10} /></span>
                   {component.componentName}
                   <span className="dim"> {component.messages.length}</span>
                 </button>

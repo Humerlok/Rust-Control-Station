@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { api } from "../api";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { Icon } from "../icons/Icon";
 
 type Props = {
   connected: boolean;
@@ -24,6 +25,7 @@ export function RebootButton({ connected, armed, notify }: Props) {
   return (
     <>
       <button className="danger" disabled={!connected} onClick={() => setOpen(true)} title="Reboot the autopilot">
+        <Icon name="reboot" />
         Reboot
       </button>
       {open && (

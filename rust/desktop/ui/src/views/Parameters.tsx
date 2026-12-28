@@ -11,6 +11,7 @@ import { ParamValueInput } from "../components/ParamValueInput";
 import { VirtualList } from "../components/VirtualList";
 import { buildTree, formatValue, inNode, rangeText, sameValue } from "../paramUtils";
 import { paramStore, useParams } from "../useParams";
+import { Icon, Illustration } from "../icons/Icon";
 
 // Fixed row height lets VirtualList render only the visible rows of a list with thousands of parameters.
 const ROW_HEIGHT = 30;
@@ -118,6 +119,7 @@ export function Parameters({ notify }: Props) {
     <div className="params-view">
       <div className="params-toolbar">
         <button className="primary" disabled={!canUseVehicle || p.refreshing || p.writing} onClick={() => void paramStore.refresh()}>
+          <Icon name="refresh" />
           {p.refreshing ? "Refreshing…" : "Refresh"}
         </button>
         <button
@@ -125,18 +127,23 @@ export function Parameters({ notify }: Props) {
           disabled={!canUseVehicle || modifiedCount === 0 || p.writing || p.refreshing}
           onClick={() => (modifiedCount > CONFIRM_ABOVE ? setConfirmWrite(true) : void write())}
         >
+          <Icon name="upload" />
           {p.writing ? "Writing…" : `Write Params${modifiedCount ? ` (${modifiedCount})` : ""}`}
         </button>
         <button disabled={p.list.length === 0} onClick={() => void save()}>
+          <Icon name="save" />
           Save to file
         </button>
         <button disabled={p.list.length === 0} onClick={() => pickFile("load")}>
+          <Icon name="folder" />
           Load from file
         </button>
         <button disabled={p.list.length === 0} onClick={() => pickFile("compare")}>
+          <Icon name="compare" />
           Compare
         </button>
         <button disabled={modifiedCount === 0 && failedCount === 0} onClick={() => paramStore.discardEdits()}>
+          <Icon name="undo" />
           Discard edits
         </button>
         <input
@@ -196,7 +203,9 @@ export function Parameters({ notify }: Props) {
         </aside>
         <section className="panel params-table">
           <div className="ptable-row ptable-head">
-            <span title="Favorite">★</span>
+            <span title="Favorite">
+              <Icon name="star-filled" size={13} />
+            </span>
             <span>Name</span>
             <span>Value</span>
             <span>Units</span>
@@ -205,6 +214,7 @@ export function Parameters({ notify }: Props) {
           </div>
           {p.list.length === 0 ? (
             <p className="empty dim">
+              {!canUseVehicle && <Illustration name="empty-link" />}
               {canUseVehicle ? (p.refreshing ? "Downloading parameters…" : "No parameters yet. Press Refresh.") : "Connect to a vehicle to see its parameters."}
             </p>
           ) : rows.length === 0 ? (
@@ -226,7 +236,7 @@ export function Parameters({ notify }: Props) {
                       aria-label={p.favorites.has(entry.name) ? "Remove favorite" : "Add favorite"}
                       onClick={() => paramStore.toggleFavorite(entry.name)}
                     >
-                      {p.favorites.has(entry.name) ? "★" : "☆"}
+                      <Icon name={p.favorites.has(entry.name) ? "star-filled" : "star"} />
                     </button>
                     <span className="mono ellipsis" title={meta?.displayName || entry.name}>
                       {entry.name}

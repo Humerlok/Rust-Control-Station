@@ -20,39 +20,40 @@ import { MotorTest } from "./views/MotorTest";
 import { Parameters } from "./views/Parameters";
 import { Simulation } from "./views/Simulation";
 import { SpeedLog } from "./views/SpeedLog";
+import { Icon, type IconName } from "./icons/Icon";
 
-type NavItem = { id: string; label: string };
+type NavItem = { id: string; label: string; icon: IconName };
 const NAV: Array<{ group: string; items: NavItem[] }> = [
   {
     group: "Flight",
     items: [
-      { id: "flight-data", label: "Flight Data" },
-      { id: "flight-plan", label: "Flight Plan" },
-      { id: "simulation", label: "Simulation" },
+      { id: "flight-data", label: "Flight Data", icon: "flight-data" },
+      { id: "flight-plan", label: "Flight Plan", icon: "flight-plan" },
+      { id: "simulation", label: "Simulation", icon: "simulation" },
     ],
   },
   {
     group: "Setup",
     items: [
-      { id: "calibration", label: "Calibration" },
-      { id: "motor-test", label: "Motor Test" },
-      { id: "dronecan", label: "DroneCAN" },
-      { id: "firmware", label: "Firmware" },
+      { id: "calibration", label: "Calibration", icon: "calibration" },
+      { id: "motor-test", label: "Motor Test", icon: "motor-test" },
+      { id: "dronecan", label: "DroneCAN", icon: "dronecan" },
+      { id: "firmware", label: "Firmware", icon: "firmware" },
     ],
   },
   {
     group: "Config",
     items: [
-      { id: "parameters", label: "Parameters" },
-      { id: "ext-tuning", label: "Extended Tuning" },
-      { id: "mavftp", label: "MAVFTP" },
+      { id: "parameters", label: "Parameters", icon: "parameters" },
+      { id: "ext-tuning", label: "Extended Tuning", icon: "tuning" },
+      { id: "mavftp", label: "MAVFTP", icon: "mavftp" },
     ],
   },
   {
     group: "Tools",
     items: [
-      { id: "inspector", label: "Inspector" },
-      { id: "speedlog", label: "SpeedLOG" },
+      { id: "inspector", label: "Inspector", icon: "inspector" },
+      { id: "speedlog", label: "SpeedLOG", icon: "speedlog" },
     ],
   },
 ];
@@ -114,11 +115,14 @@ export function App() {
           aria-label={navHidden ? "Show the menu" : "Hide the menu"}
           title={navHidden ? "Show the menu (Ctrl+B)" : "Hide the menu (Ctrl+B)"}
         >
-          ☰
+          <Icon name="menu" size={18} />
         </button>
         <div className="brand">
-          <span>ARDUPILOT</span>
-          <strong>Control Station</strong>
+          <Icon name="logo" size={30} />
+          <div>
+            <span>ARDUPILOT</span>
+            <strong>Control Station</strong>
+          </div>
         </div>
         <ConnectBar link={link} telemetry={telemetry} notify={notify} />
         <div className="spacer" />
@@ -137,6 +141,7 @@ export function App() {
             <div className="group">{group.group}</div>
             {group.items.map((item) => (
               <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => setView(item.id)}>
+                <Icon name={item.icon} size={18} />
                 {item.label}
                 {item.id === "simulation" && simRunning && <i className="nav-sim-dot" aria-label="running" />}
               </button>
@@ -187,7 +192,8 @@ export function App() {
 
       {toast && (
         <div key={toast.id} className={`toast ${toast.ok ? "" : "err"}`} role="status">
-          {toast.text}
+          <Icon name={toast.ok ? "check" : "error"} />
+          <span>{toast.text}</span>
         </div>
       )}
     </div>

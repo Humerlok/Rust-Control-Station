@@ -10,6 +10,7 @@ import "uplot/dist/uPlot.min.css";
 import { api } from "../../api";
 import type { SpeedLogMode, SpeedLogSeries, SpeedLogStats, SpeedLogTrace } from "../../types";
 import { formatValue, modeColor, traceColor, traceKey, traceDash } from "./speedlogUtils";
+import { Icon } from "../../icons/Icon";
 
 export const MAX_TRACES = 8;
 const FETCH_DELAY_MS = 120;
@@ -405,16 +406,16 @@ export function PlotPanel(props: Props) {
         </div>
         <div className="sl-panel-tools">
           <button title="Move up" aria-label="Move panel up" disabled={index === 0} onClick={() => props.onMove(-1)}>
-            ↑
+            <Icon name="arrow-up" size={13} />
           </button>
           <button title="Move down" aria-label="Move panel down" disabled={index === count - 1} onClick={() => props.onMove(1)}>
-            ↓
+            <Icon name="arrow-down" size={13} />
           </button>
           <button title="Remove every trace" disabled={panel.traces.length === 0} onClick={props.onClear}>
             Clear
           </button>
           <button title="Close the panel" aria-label="Close panel" onClick={props.onClose}>
-            ×
+            <Icon name="close" size={13} />
           </button>
         </div>
       </header>

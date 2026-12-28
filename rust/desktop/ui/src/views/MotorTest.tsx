@@ -8,6 +8,7 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import type { MotorFrame, MotorTestRequest, MotorThrottleType, SpinParam, Telemetry } from "../types";
 import { useMotorTest } from "../useMotorTest";
 import { useParams } from "../useParams";
+import { Icon } from "../icons/Icon";
 import "../motortest.css";
 
 type Props = {
@@ -160,7 +161,8 @@ export function MotorTest({ telemetry, active, notify }: Props) {
 
       <div className="motor-top">
         <button className="danger stop-all" disabled={!connected || busy} onClick={() => void run("Stop", () => api.motorStopAll(Math.max(count, 4)))}>
-          ■ STOP ALL MOTORS
+          <Icon name="stop" size={20} />
+          STOP ALL MOTORS
         </button>
         <span className={`status-line ${statusClass}`} role="status">
           {blockedReason ? <span className="warn-text">{blockedReason}</span> : state.message || "Ready."}

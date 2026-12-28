@@ -9,16 +9,19 @@ import { MapContainer, Marker, Polyline, TileLayer, useMap, useMapEvents } from 
 import { loadSetting, saveSetting } from "../../storage";
 import type { MissionItem, MissionKind, Telemetry } from "../../types";
 import { hasHome, isPositional, type CommandMap } from "./missionModel";
+import { Icon, markerSvg } from "../../icons/Icon";
 
 // Tiles are fetched live for viewing only. Never bulk-download from tile.openstreetmap.org (AGENTS.md).
 const BASE_LAYERS = {
   sat: {
     label: "Satellite",
+    icon: "satellite",
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     attribution: "Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community",
   },
   osm: {
     label: "Streets",
+    icon: "streets",
     url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     attribution: "© OpenStreetMap contributors",
   },
@@ -43,10 +46,7 @@ function pinIcon(label: string, flags: { current: boolean; selected: boolean; ho
 }
 
 function vehicleIcon(heading: number): L.DivIcon {
-  const svg =
-    `<svg viewBox="0 0 34 34" width="30" height="30" style="transform: rotate(${heading}deg)">` +
-    `<path d="M17 3 L27 29 L17 23 L7 29 Z" fill="#88c0d0" stroke="#2e3440" stroke-width="2" stroke-linejoin="round"/></svg>`;
-  return L.divIcon({ className: "vehicle-icon", html: svg, iconSize: [30, 30], iconAnchor: [15, 15] });
+  return L.divIcon({ className: "vehicle-icon", html: markerSvg("marker-vehicle", 30, heading), iconSize: [30, 30], iconAnchor: [15, 15] });
 }
 
 export type MapMenu = { x: number; y: number } & ({ target: "map"; lat: number; lon: number } | { target: "marker"; index: number });
@@ -234,10 +234,12 @@ export function PlanMap(props: Props) {
       <div className="map-controls">
         {(Object.keys(BASE_LAYERS) as BaseKey[]).map((key) => (
           <button key={key} className={base === key ? "primary" : ""} onClick={() => chooseBase(key)}>
+            <Icon name={BASE_LAYERS[key].icon} />
             {BASE_LAYERS[key].label}
           </button>
         ))}
         <button onClick={props.onFit} disabled={points.length === 0} title="Zoom to the whole mission">
+          <Icon name="fit" />
           Fit to mission
         </button>
       </div>
@@ -248,12 +250,14 @@ export function PlanMap(props: Props) {
             <>
               <li>
                 <button role="menuitem" onClick={() => run(() => props.onAdd(menu.lat, menu.lon, { lat: menu.lat, lon: menu.lon }))}>
+                  <Icon name="set-wp" />
                   Add waypoint here
                 </button>
               </li>
               {hasHome(kind) && (
                 <li>
                   <button role="menuitem" onClick={() => run(() => props.onSetHome(menu.lat, menu.lon))}>
+                    <Icon name="home" />
                     Set home here
                   </button>
                 </li>
@@ -269,22 +273,26 @@ export function PlanMap(props: Props) {
             <>
               <li>
                 <button role="menuitem" onClick={() => run(() => props.onDelete(menu.index))}>
+                  <Icon name="trash" />
                   Delete
                 </button>
               </li>
               <li>
                 <button role="menuitem" onClick={() => run(() => props.onInsert(menu.index, "before"))}>
+                  <Icon name="plus" />
                   Insert waypoint before
                 </button>
               </li>
               <li>
                 <button role="menuitem" onClick={() => run(() => props.onInsert(menu.index, "after"))}>
+                  <Icon name="plus" />
                   Insert waypoint after
                 </button>
               </li>
               {kind === "mission" && (
                 <li>
                   <button role="menuitem" disabled={!canSetCurrent} onClick={() => run(() => props.onSetCurrent(menu.index))}>
+                    <Icon name="follow" />
                     Set as current waypoint
                   </button>
                 </li>

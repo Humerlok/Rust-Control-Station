@@ -30,6 +30,7 @@ import {
 import "../flightplan.css";
 import { loadSetting, saveSetting } from "../storage";
 import type { MissionCommandInfo, MissionItem, MissionKind, MissionProgress, Telemetry } from "../types";
+import { Icon } from "../icons/Icon";
 
 // One editor per list kind: switching the Type selector keeps each list's unsaved edits.
 type Editor = { items: MissionItem[]; dirty: boolean; selected: number | null };
@@ -376,20 +377,28 @@ export function FlightPlan({ telemetry, notify }: Props) {
         </label>
         <span className="sep" />
         <button disabled={!connected || busy !== null} onClick={() => (editor.dirty ? setDialog({ type: "read" }) : void doRead())}>
+          <Icon name="download" />
           Read
         </button>
         <button className="primary" disabled={!connected || busy !== null || (count === 0 && !telemetry.home)} onClick={askWrite}>
+          <Icon name="upload" />
           Write
         </button>
         <button className="danger" disabled={!connected || busy !== null} onClick={() => setDialog({ type: "clear" })}>
+          <Icon name="trash" />
           Clear on vehicle
         </button>
         <span className="sep" />
-        <button onClick={() => fileInput.current?.click()}>Load file</button>
+        <button onClick={() => fileInput.current?.click()}>
+          <Icon name="folder" />
+          Load file
+        </button>
         <button disabled={count === 0} onClick={() => void saveFile()}>
+          <Icon name="save" />
           Save file
         </button>
         <button disabled={count <= (hasHome(kind) ? 1 : 0)} onClick={() => setDialog({ type: "clear-editor" })}>
+          <Icon name="clear" />
           Clear editor
         </button>
         <input
@@ -421,7 +430,7 @@ export function FlightPlan({ telemetry, notify }: Props) {
         <div className="plan-error" role="alert">
           {error}
           <button onClick={() => setError(null)} aria-label="Dismiss error">
-            ✕
+            <Icon name="close" size={14} />
           </button>
         </div>
       )}

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import { api } from "../api";
 import { formatClock } from "../timeFormat";
 import type { ReplayStatus } from "../types";
+import { Icon } from "../icons/Icon";
 
 const SPEEDS = [0.5, 1, 1.5, 2];
 // While dragging, the backend is asked for the new position at most this often (the map and HUD follow like a video preview).
@@ -97,9 +98,7 @@ export function ReplayBar({ status, notify }: Props) {
   return (
     <div className="panel replay-bar" role="group" aria-label={`Replay of ${status.fileName}`} onKeyDown={onKeyDown}>
       <button className="replay-play" title={playLabel} aria-label={playLabel} onClick={togglePlay}>
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          {status.playing ? <path d="M3 2h4v12H3z M9 2h4v12H9z" /> : <path d="M4 2 L14 8 L4 14 Z" />}
-        </svg>
+        <Icon name={status.playing ? "pause" : status.ended ? "restart-mission" : "play"} />
       </button>
       <input
         type="range"

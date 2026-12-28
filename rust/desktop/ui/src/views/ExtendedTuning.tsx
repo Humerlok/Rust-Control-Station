@@ -9,6 +9,7 @@ import { formatValue } from "../paramUtils";
 import { COPTER_GROUPS, latLonTwin, rollPitchPartner, type TuneControl } from "../tuning/copter";
 import type { Telemetry } from "../types";
 import { paramStore, useParams } from "../useParams";
+import { Icon, Illustration } from "../icons/Icon";
 
 type Props = { telemetry: Telemetry; notify: (text: string, ok: boolean) => void };
 
@@ -119,12 +120,14 @@ export function ExtendedTuning({ telemetry, notify }: Props) {
     <div className="tuning-view">
       <div className="params-toolbar">
         <button className="primary" disabled={!canUseVehicle || p.refreshing || busy} onClick={() => void paramStore.refresh()}>
+          <Icon name="refresh" />
           {p.refreshing ? "Refreshing…" : "Refresh Params"}
         </button>
         <button disabled={p.list.length === 0 || busy} onClick={() => void refreshScreen()}>
           Refresh Screen
         </button>
         <button className="ok" disabled={!canUseVehicle || pending.length === 0 || busy || p.refreshing} onClick={startWrite}>
+          <Icon name="upload" />
           {busy ? "Writing…" : `Write Params${pending.length ? ` (${pending.length})` : ""}`}
         </button>
         <label className="toggle">
@@ -135,6 +138,7 @@ export function ExtendedTuning({ telemetry, notify }: Props) {
 
       {p.list.length === 0 ? (
         <p className="empty dim">
+          {!canUseVehicle && <Illustration name="empty-link" />}
           {canUseVehicle ? (p.refreshing ? "Downloading parameters…" : "No parameters yet. Press Refresh Params.") : "Connect to a vehicle to tune it."}
         </p>
       ) : (

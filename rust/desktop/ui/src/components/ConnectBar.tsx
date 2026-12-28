@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { loadSetting, saveSetting } from "../storage";
 import type { ConnectionConfig, LinkInfo, SerialPortInfo, Telemetry, VehicleSummary } from "../types";
+import { Icon } from "../icons/Icon";
 
 const BAUDS = [1200, 2400, 4800, 9600, 19200, 38400, 57600, 111100, 115200, 230400, 460800, 500000, 625000, 921600, 1000000, 1500000];
 
@@ -226,6 +227,7 @@ export function ConnectBar({ link, telemetry, notify }: Props) {
         )}
 
         <button className="primary" disabled={busy || link.state === "connecting"} onClick={toggle}>
+          <Icon name={active ? "disconnect" : "connect"} />
           {link.state === "connecting" ? "Connecting…" : active ? "Disconnect" : "Connect"}
         </button>
       </div>

@@ -16,6 +16,7 @@ import { MessageDetail } from "../components/inspector/MessageDetail";
 import { MessageTree } from "../components/inspector/MessageTree";
 import { mavlinkSource, useInspector, type InspectorSource } from "../components/inspector/useInspector";
 import { loadSetting, saveSetting } from "../storage";
+import { Icon } from "../icons/Icon";
 import "../inspector.css";
 
 type Props = { active: boolean; notify: (text: string, ok: boolean) => void };
@@ -131,9 +132,11 @@ export function InspectorPanel({
           onClick={togglePause}
           title="Freezes the message list and the graph. Graph data keeps being recorded, so nothing is lost when you resume."
         >
+          <Icon name={paused ? "play" : "pause"} />
           {paused ? "Resume" : "Pause"}
         </button>
         <button onClick={clearAll} title="Resets the message counters and empties the graph">
+          <Icon name="clear" />
           Clear
         </button>
         <input

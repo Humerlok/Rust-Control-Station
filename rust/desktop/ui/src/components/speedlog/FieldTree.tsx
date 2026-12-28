@@ -5,6 +5,7 @@
  */
 import { forwardRef, useMemo, useState } from "react";
 import type { SpeedLogType } from "../../types";
+import { Icon } from "../../icons/Icon";
 
 type Props = {
   types: SpeedLogType[];
@@ -68,7 +69,7 @@ export const FieldTree = forwardRef<HTMLInputElement, Props>(function FieldTree(
                 onClick={() => toggleType(type.name)}
                 title={(type.doc ? `${type.name}: ${type.doc}` : type.name) + (type.timed ? "" : " (no time field: cannot be plotted)")}
               >
-                <span className="sl-caret">{open ? "▾" : "▸"}</span>
+                <span className="sl-caret"><Icon name={open ? "chevron-down" : "chevron-right"} size={10} /></span>
                 <span className="mono sl-type-name">{type.name}</span>
                 {plottedHere && <span className="sl-dot" aria-label="plotted" />}
                 <span className="dim sl-type-count">{type.count.toLocaleString("en-US")}</span>

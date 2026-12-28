@@ -7,6 +7,7 @@ import { api } from "../api";
 import { loadSetting, saveSetting } from "../storage";
 import type { FieldInfo } from "../types";
 import { QuickPicker } from "./QuickPicker";
+import { Icon } from "../icons/Icon";
 
 // Defaults, plus fallbacks used to fill tiles when the grid grows.
 const DEFAULT_KEYS = ["alt", "groundspeed", "wp_dist", "yaw", "verticalspeed", "dist_to_home"];
@@ -153,6 +154,7 @@ export function QuickView({ fields }: Props) {
                 {meta.unit && <em> ({meta.unit})</em>}
               </span>
               <strong className="mono">{text}</strong>
+              <Icon name="edit" size={13} />
             </div>
           );
         })}

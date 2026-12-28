@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import type { BoardInfo, BoardSummary, FirmwareBuild, FlashProgress, LoadedFirmware, SerialPortInfo } from "../types";
+import { Icon } from "../icons/Icon";
 import "../firmware.css";
 
 type Props = { connected: boolean; notify: (text: string, ok: boolean) => void };
@@ -207,10 +208,12 @@ export function Firmware({ connected, notify }: Props) {
             ))}
           </select>
           <button className="primary" disabled={!selectedBuild || !!busy} onClick={() => void download()}>
+            <Icon name="download" />
             {busy === "download" ? "Downloading..." : "Download"}
           </button>
           <span className="sep" />
           <button disabled={!!busy} onClick={() => fileInput.current?.click()}>
+            <Icon name="folder" />
             Use a local .apj...
           </button>
           <input
@@ -243,6 +246,7 @@ export function Firmware({ connected, notify }: Props) {
         </p>
         <div className="fw-row">
           <button disabled={!connected || !!busy} onClick={() => setPending("bootloader")}>
+            <Icon name="reboot" />
             Reboot vehicle into bootloader
           </button>
           <span className="sep" />
@@ -255,9 +259,11 @@ export function Firmware({ connected, notify }: Props) {
             ))}
           </select>
           <button disabled={!!busy} onClick={() => void refreshPorts()}>
+            <Icon name="refresh" />
             Refresh ports
           </button>
           <button className="primary" disabled={port === "" || !!busy || connected} onClick={() => void identify()} title={connected ? "Disconnect first" : ""}>
+            <Icon name="search" />
             {busy === "identify" ? "Reading..." : "Identify board"}
           </button>
         </div>
@@ -279,6 +285,7 @@ export function Firmware({ connected, notify }: Props) {
         <h2>3. Install</h2>
         <div className="fw-row">
           <button className="danger" disabled={!canFlash} onClick={() => setPending("flash")}>
+            <Icon name="firmware" />
             Flash firmware
           </button>
           {flashing && <button onClick={() => void api.firmwareCancel()}>Cancel</button>}
@@ -301,7 +308,7 @@ export function Firmware({ connected, notify }: Props) {
         <div className="fw-error">
           <span>{error}</span>
           <button onClick={() => setError(null)} aria-label="Dismiss">
-            x
+            <Icon name="close" size={14} />
           </button>
         </div>
       )}

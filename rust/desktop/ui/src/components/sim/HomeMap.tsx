@@ -6,17 +6,20 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { Icon } from "../../icons/Icon";
 import { loadSetting, saveSetting } from "../../storage";
 
 // Tiles are fetched live for viewing only. Never bulk-download from tile.openstreetmap.org (AGENTS.md).
 const BASE_LAYERS = {
   sat: {
     label: "Satellite",
+    icon: "satellite",
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     attribution: "Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community",
   },
   osm: {
     label: "Streets",
+    icon: "streets",
     url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     attribution: "© OpenStreetMap contributors",
   },
@@ -99,6 +102,7 @@ export function HomeMap({ lat, lon, heading, disabled, recenter, onPick }: Props
               saveSetting("map.base", key);
             }}
           >
+            <Icon name={BASE_LAYERS[key].icon} />
             {BASE_LAYERS[key].label}
           </button>
         ))}

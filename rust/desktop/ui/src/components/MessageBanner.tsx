@@ -4,6 +4,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import type { StatusText } from "../types";
+import { Icon, type IconName } from "../icons/Icon";
 
 /** How long a message stays on the map after it was last received (legacy HUD: 10 s). */
 const SHOW_MS = 10_000;
@@ -30,6 +31,8 @@ export function bannerLevel(m: StatusText): "critical" | "error" | "warning" | "
 
 /** Sort rank: lower is more important. Pre-arm reports rank as warnings whatever their severity. */
 const rank = (m: StatusText) => (isArming(m) ? Math.min(m.severity, 4) : m.severity);
+
+const BANNER_ICONS: Record<ReturnType<typeof bannerLevel>, IconName> = { critical: "error", error: "error", warning: "warning", info: "messages" };
 
 const SEVERITY_NAMES = ["EMERGENCY", "ALERT", "CRITICAL", "ERROR", "WARNING", "NOTICE", "INFO", "DEBUG"];
 
@@ -93,6 +96,7 @@ export function MessageBanner({ messages, systemId }: Props) {
     <div className="message-banner" role="status" aria-live="polite" aria-label="Vehicle messages">
       {visible.map((s) => (
         <div key={s.id} className={`banner-msg ${bannerLevel(s.message)}`} title={SEVERITY_NAMES[s.message.severity] ?? ""}>
+          <Icon name={BANNER_ICONS[bannerLevel(s.message)]} size={18} />
           <span className="banner-text">{s.message.text}</span>
           {s.count > 1 && <span className="banner-count">×{s.count}</span>}
           <button
@@ -101,7 +105,7 @@ export function MessageBanner({ messages, systemId }: Props) {
             title="Dismiss"
             onClick={() => setShown((current) => current.filter((x) => x.id !== s.id))}
           >
-            ×
+            <Icon name="close" size={14} />
           </button>
         </div>
       ))}

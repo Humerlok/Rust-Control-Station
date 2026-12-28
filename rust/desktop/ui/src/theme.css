@@ -48,6 +48,8 @@ button {
   padding: 5px 12px; cursor: pointer;
 }
 button:hover:not(:disabled) { border-color: var(--accent); color: var(--text-strong); }
+/* A button with an icon lays its icon and text out in a row. */
+button:has(> .icon) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
 button.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--nord6); }
 button.primary:hover:not(:disabled) { background: var(--nord9); border-color: var(--nord9); }
@@ -62,6 +64,10 @@ input, select {
 input:focus, select:focus, button:focus-visible { outline: 1px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
 input::placeholder { color: var(--text-dim); }
 label { color: var(--text-dim); }
+
+/* Icons follow the text colour; their second tone does too unless a container sets --icon-accent. */
+.icon { flex: none; display: inline-block; vertical-align: -0.2em; }
+.illustration { display: block; margin: 0 auto 10px; max-width: 100%; }
 
 .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); min-height: 0; }
 .panel > header { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid var(--border); }

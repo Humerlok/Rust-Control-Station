@@ -16,6 +16,7 @@ import {
   type CommandMap,
   type RowStats,
 } from "./missionModel";
+import { Icon } from "../../icons/Icon";
 
 // Row height in px, passed to VirtualList; the CSS row fills it (height: 100%).
 const ROW_HEIGHT = 34;
@@ -152,13 +153,13 @@ const PlanRow = memo(function PlanRow(p: RowProps) {
       <span className="calc">{p.stats.grade === null ? "" : p.stats.grade.toFixed(1)}</span>
       <span className="row-buttons">
         <button title="Move up" disabled={index <= free} onClick={() => p.onMove(index, -1)}>
-          ▲
+          <Icon name="arrow-up" size={13} />
         </button>
         <button title="Move down" disabled={home || p.last} onClick={() => p.onMove(index, 1)}>
-          ▼
+          <Icon name="arrow-down" size={13} />
         </button>
         <button className="danger" title="Delete" disabled={home} onClick={() => p.onDelete(index)}>
-          ✕
+          <Icon name="trash" size={13} />
         </button>
       </span>
     </div>
