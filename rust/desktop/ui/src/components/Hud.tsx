@@ -1,7 +1,8 @@
 /**
  * Heads-up display over the map: heading tape, artificial horizon, mode and readouts (battery voltage, current, %;
  * for a Plane also airspeed, throttle and waypoint distance).
- * The user can drag it by the top bar and resize it by the corner handle; it stays inside the map panel and its
+ * The user can drag it by the top bar and resize it by the corner handle: the top left corner stays put and the bottom
+ * right one follows the pointer. It stays inside the map panel and its
  * place is saved in localStorage ("hud.layout"). Double-click the top bar to reset.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -118,27 +119,49 @@ function useRecentChange(mode: string | null): boolean {
   return changed;
 }
 
-/** HUD box inside the map panel: `left`/`bottom` offsets and width, in px. */
-type HudLayout = { x: number; b: number; w: number };
+/** HUD box inside the map panel: `left`/`top` offsets and width, in px; the height follows from the width. */
+type HudLayout = { x: number; y: number; w: number };
 
 const HUD_KEY = "hud.layout";
-const HUD_DEFAULT: HudLayout = { x: 10, b: 28, w: 210 };
+const HUD_DEFAULT: HudLayout = { x: 10, y: 10, w: 210 };
 const HUD_MIN_W = 160;
 
 function validLayout(value: Partial<HudLayout>): HudLayout {
   const ok = (n: unknown, fallback: number) => (typeof n === "number" && Number.isFinite(n) ? n : fallback);
-  return { x: ok(value.x, HUD_DEFAULT.x), b: ok(value.b, HUD_DEFAULT.b), w: ok(value.w, HUD_DEFAULT.w) };
+  return { x: ok(value.x, HUD_DEFAULT.x), y: ok(value.y, HUD_DEFAULT.y), w: ok(value.w, HUD_DEFAULT.w) };
 }
 
 /** Keeps the HUD fully inside `bounds` (the map panel). */
 function clampLayout(layout: HudLayout, bounds: { width: number; height: number }, hudHeight: number): HudLayout {
   const w = Math.max(HUD_MIN_W, Math.min(layout.w, bounds.width));
   const x = Math.max(0, Math.min(layout.x, bounds.width - w));
-  const b = Math.max(0, Math.min(layout.b, bounds.height - hudHeight));
-  return { x, b, w };
+  const y = Math.max(0, Math.min(layout.y, bounds.height - hudHeight));
+  return { x, y, w };
 }
 
-type Drag = { mode: "move" | "resize"; startX: number; startY: number; origin: HudLayout };
+/** The largest width up to `maxWidth` whose height is at most `maxHeight`. */
+function widthFor(hud: HTMLElement, maxWidth: number, maxHeight: number): number {
+  const before = hud.style.width;
+  const fits = (w: number) => {
+    hud.style.width = `${w}px`;
+    return hud.offsetHeight <= maxHeight;
+  };
+  let high = Math.max(HUD_MIN_W, Math.floor(maxWidth));
+  if (!fits(high)) {
+    // The height is not proportional to the width (font sizes have limits), so it is measured, not computed.
+    let low = HUD_MIN_W;
+    while (high - low > 1) {
+      const middle = Math.floor((low + high) / 2);
+      if (fits(middle)) low = middle;
+      else high = middle;
+    }
+    high = low;
+  }
+  hud.style.width = before;
+  return high;
+}
+
+type Drag = { mode: "move" | "resize"; startX: number; startY: number; origin: HudLayout; height: number };
 
 export function Hud({ telemetry }: { telemetry: Telemetry }) {
   const f = telemetry.fields;
@@ -165,7 +188,7 @@ export function Hud({ telemetry }: { telemetry: Telemetry }) {
     if (!box || !hud || box.width === 0) return;
     setLayout((current) => {
       const next = clampLayout(current, box, hud.offsetHeight);
-      return next.x === current.x && next.b === current.b && next.w === current.w ? current : next;
+      return next.x === current.x && next.y === current.y && next.w === current.w ? current : next;
     });
   }, [bounds]);
 
@@ -185,7 +208,7 @@ export function Hud({ telemetry }: { telemetry: Telemetry }) {
     event.preventDefault();
     event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { mode: kind, startX: event.clientX, startY: event.clientY, origin: layout };
+    drag.current = { mode: kind, startX: event.clientX, startY: event.clientY, origin: layout, height: rootRef.current?.offsetHeight ?? 0 };
   };
 
   const move = (event: React.PointerEvent<HTMLElement>) => {
@@ -195,8 +218,17 @@ export function Hud({ telemetry }: { telemetry: Telemetry }) {
     if (!d || !box || !hud) return;
     const dx = event.clientX - d.startX;
     const dy = event.clientY - d.startY;
-    const next = d.mode === "move" ? { ...d.origin, x: d.origin.x + dx, b: d.origin.b - dy } : { ...d.origin, w: d.origin.w + dx };
-    setLayout(clampLayout(next, box, hud.offsetHeight));
+    if (d.mode === "move") {
+      setLayout(clampLayout({ ...d.origin, x: d.origin.x + dx, y: d.origin.y + dy }, box, hud.offsetHeight));
+      return;
+    }
+    // The shape is fixed, so the corner follows whichever direction the pointer moved most.
+    // Its top left corner never moves: growth stops at the edges of the panel.
+    const limit = widthFor(hud, box.width - d.origin.x, box.height - d.origin.y);
+    const across = d.origin.w + dx;
+    const down = widthFor(hud, limit, d.height + dy);
+    const w = Math.abs(dx) > Math.abs(down - d.origin.w) ? across : down;
+    setLayout({ ...d.origin, w: Math.max(HUD_MIN_W, Math.min(w, limit)) });
   };
 
   const layoutRef = useRef(layout);
@@ -213,7 +245,7 @@ export function Hud({ telemetry }: { telemetry: Telemetry }) {
   };
 
   return (
-    <div className={live ? "hud" : "hud offline"} ref={rootRef} aria-label="Heads-up display" style={{ left: layout.x, bottom: layout.b, width: layout.w }}>
+    <div className={live ? "hud" : "hud offline"} ref={rootRef} aria-label="Heads-up display" style={{ left: layout.x, top: layout.y, width: layout.w }}>
       <div
         className="hud-badges hud-handle"
         title="Drag to move the HUD, double-click to reset"
