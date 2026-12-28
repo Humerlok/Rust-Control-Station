@@ -7,6 +7,8 @@
 .brand > div { display: flex; flex-direction: column; white-space: nowrap; }
 .brand span { font-size: 10px; letter-spacing: 0.14em; color: var(--accent); }
 .brand strong { font-size: 15px; color: var(--text-strong); }
+/* Narrow windows need the room for the connection controls: only the mark stays. */
+@media (max-width: 1240px) { .brand > div { display: none; } }
 .topbar .spacer { flex: 1; }
 .topbar > .nav-toggle { flex: none; width: 32px; height: 32px; padding: 0; --icon-accent: var(--accent); }
 .shell.nav-hidden { grid-template-columns: 1fr; }
