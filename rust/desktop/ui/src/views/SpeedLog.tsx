@@ -338,7 +338,8 @@ export function SpeedLog({ active, connected, notify }: Props) {
             </div>
             <div className={tab === "plot" ? "sl-plot-tools" : "sl-plot-tools hidden"}>
                 <button onClick={() => addPanel()} title="Add a panel (P)">
-                  + Panel
+                  <Icon name="plus" />
+                  Panel
                 </button>
                 <div className="sl-menu-wrap">
                   <button onClick={() => setPresetsOpen((v) => !v)} aria-expanded={presetsOpen} disabled={presets.length === 0}>
@@ -362,15 +363,18 @@ export function SpeedLog({ active, connected, notify }: Props) {
                   Modes
                 </button>
                 <button onClick={resetZoom} disabled={!range} title="Back to the whole log (R, or double click a plot)">
+                  <Icon name="fit" />
                   Reset zoom
                 </button>
                 {marker !== null && (
                   <button onClick={() => setMarker(null)} title="Remove the message marker">
+                    <Icon name="clear" />
                     Clear marker
                   </button>
                 )}
                 {(measure.a !== null || measure.b !== null) && (
                   <button onClick={() => setMeasure({ a: null, b: null })} title="Remove the A/B measurement (Esc)">
+                    <Icon name="clear" />
                     Clear A/B
                   </button>
                 )}
@@ -420,7 +424,7 @@ export function SpeedLog({ active, connected, notify }: Props) {
                     Descriptions
                   </label>
                   <button onClick={() => setSidebar(false)} title="Hide the sidebar (S)" aria-label="Hide the sidebar">
-                    ‹
+                    <Icon name="chevron-left" size={12} />
                   </button>
                 </div>
               </header>
@@ -430,7 +434,8 @@ export function SpeedLog({ active, connected, notify }: Props) {
           <div className="sl-panels" ref={panelsRef} style={{ "--sl-count": panels.length } as React.CSSProperties}>
             {!sidebar && (
               <button className="sl-side-show" onClick={() => setSidebar(true)} title="Show the field sidebar (S)">
-                › Fields
+                <Icon name="chevron-right" size={12} />
+                Fields
               </button>
             )}
             {showModes && modes.length > 0 && (

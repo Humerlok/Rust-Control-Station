@@ -7,6 +7,7 @@ import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { formatNumber } from "./inspectorUtils";
 import type { SeriesStore } from "./seriesStore";
+import { Icon } from "../../icons/Icon";
 
 const WINDOWS = [
   { label: "10 s", seconds: 10 },
@@ -204,6 +205,7 @@ export function GraphPanel({ store, keys, labels, paused, onRemove, onClear }: P
             onClick={onClear}
             title="Empties every recorded series and resets the message counters"
           >
+            <Icon name="clear" />
             Clear
           </button>
         </div>
@@ -228,7 +230,7 @@ export function GraphPanel({ store, keys, labels, paused, onRemove, onClear }: P
                   title="Remove from the graph"
                   onClick={() => onRemove(key)}
                 >
-                  ×
+                  <Icon name="close" size={12} />
                 </button>
               </li>
             ))}

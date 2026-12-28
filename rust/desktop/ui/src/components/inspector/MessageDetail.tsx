@@ -14,6 +14,7 @@ import {
   messageToText,
   watchKey,
 } from "./inspectorUtils";
+import { Icon } from "../../icons/Icon";
 
 type Props = {
   message: InspectorMessage | undefined;
@@ -35,6 +36,7 @@ function GraphButton({ on, onClick, label }: { on: boolean; onClick: () => void;
       title={on ? `Remove ${label} from the graph` : `Plot ${label}`}
       onClick={onClick}
     >
+      <Icon name="speedlog" />
       {on ? "Graphed" : "Graph"}
     </button>
   );
@@ -150,10 +152,17 @@ export function MessageDetail({
         </div>
         <div className="insp-actions">
           <button className={pinned ? "primary" : ""} onClick={onPin} aria-pressed={pinned}>
+            <Icon name="pin" />
             {pinned ? "Pinned" : "Pin"}
           </button>
-          <button onClick={() => void copy("JSON")}>Copy JSON</button>
-          <button onClick={() => void copy("text")}>Copy text</button>
+          <button onClick={() => void copy("JSON")}>
+            <Icon name="copy" />
+            Copy JSON
+          </button>
+          <button onClick={() => void copy("text")}>
+            <Icon name="copy" />
+            Copy text
+          </button>
         </div>
       </header>
       <div className={`insp-fields ${stale ? "stale" : ""}`}>

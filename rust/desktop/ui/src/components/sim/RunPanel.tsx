@@ -8,6 +8,7 @@ import type { LinkInfo, SitlCatalog, SitlControl, SitlFailure, SitlFrame, SitlSt
 import { ControlInput } from "./ControlInput";
 import { FrameDiagram } from "./FrameDiagram";
 import { GROUPS } from "./groups";
+import { Icon } from "../../icons/Icon";
 
 type Props = {
   catalog: SitlCatalog;
@@ -95,12 +96,15 @@ export function RunPanel({ catalog, status, link, busy, notify, onStop, onRestar
         </div>
         <span className="spacer" />
         <button onClick={onFlightData} disabled={!running || !attached}>
+          <Icon name="flight-data" />
           Flight Data
         </button>
         <button onClick={onRestart} disabled={busy} title="Stop and start again with the same setup">
+          <Icon name="reboot" />
           Restart
         </button>
         <button className="danger" onClick={onStop} disabled={busy && status.state === "stopping"}>
+          <Icon name="stop" />
           Stop simulation
         </button>
       </section>
@@ -109,6 +113,7 @@ export function RunPanel({ catalog, status, link, busy, notify, onStop, onRestar
         <div className="warn-banner sim-detached">
           The simulator is still running, but the link is no longer connected to it, so the controls below are off.
           <button className="primary" onClick={() => void reconnect()} disabled={reconnecting || link.state === "connecting"}>
+            <Icon name="connect" />
             {reconnecting ? "Reconnecting…" : "Reconnect"}
           </button>
         </div>
@@ -151,6 +156,7 @@ function FailuresPanel({ catalog, status, frame, notify }: { catalog: SitlCatalo
       <header>
         <h2>Failures</h2>
         <button onClick={() => run("clear", () => api.sitlClearFailures(), "All failures cleared")} disabled={!running || status.failures.length === 0 || pending !== null}>
+          <Icon name="clear" />
           Clear all
         </button>
       </header>
@@ -265,12 +271,14 @@ function MotorFailure({
             disabled={!running || !usable || pending || selected.length === 0}
             onClick={() => run(failure.id, () => api.sitlSetFailure(failure.id, true, mask), `Motor ${selected.join(", ")} failed`)}
           >
+            <Icon name="warning" />
             Fail selected
           </button>
           <button
             disabled={!running || !usable || pending || failed.length === 0}
             onClick={() => run(failure.id, () => api.sitlSetFailure(failure.id, false, null), "Motors restored")}
           >
+            <Icon name="undo" />
             Restore motors
           </button>
         </div>

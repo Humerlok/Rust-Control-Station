@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import type { DroneCanNode, NodeParam, NodeParamValue } from "../types";
+import { Icon } from "../icons/Icon";
 
 type Props = {
   node: DroneCanNode;
@@ -140,7 +141,10 @@ export function NodeParamsPanel({ node, progress, notify, onClose }: Props) {
         <h2>
           Parameters: {label} <span className="dim mono">#{node.id}</span>
         </h2>
-        <button onClick={onClose}>Close</button>
+        <button onClick={onClose}>
+          <Icon name="close" />
+          Close
+        </button>
       </header>
       <div className="dc-params-body">
         <div className="params-toolbar">
@@ -149,16 +153,20 @@ export function NodeParamsPanel({ node, progress, notify, onClose }: Props) {
             <input type="checkbox" checked={modifiedOnly} onChange={(e) => setModifiedOnly(e.target.checked)} /> Non-default only
           </label>
           <button disabled={loading || busy} onClick={() => void load()}>
+            <Icon name="refresh" />
             Reload
           </button>
           <button className="primary" disabled={busy || loading || changes.length === 0} onClick={() => void write()}>
+            <Icon name="upload" />
             Write {changes.length > 0 ? `${changes.length} change${changes.length === 1 ? "" : "s"}` : "changes"}
           </button>
           <button disabled={busy || loading} onClick={() => void commit()} title="Make the node write its parameters to flash">
+            <Icon name="save" />
             Commit to flash
           </button>
           {changes.length > 0 && (
             <button disabled={busy} onClick={() => setEdits({})}>
+              <Icon name="undo" />
               Discard
             </button>
           )}

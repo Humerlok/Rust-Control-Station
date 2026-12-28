@@ -132,9 +132,11 @@ export function DroneCan({ telemetry, active, notify }: Props) {
 
       <div className="dc-tabs" role="tablist" aria-label="DroneCAN views">
         <button role="tab" aria-selected={tab === "nodes"} className={tab === "nodes" ? "active" : ""} onClick={() => setTab("nodes")}>
+          <Icon name="dronecan" />
           Nodes
         </button>
         <button role="tab" aria-selected={tab === "inspector"} className={tab === "inspector" ? "active" : ""} onClick={() => setTab("inspector")}>
+          <Icon name="inspector" />
           Inspector
         </button>
       </div>
@@ -189,12 +191,15 @@ export function DroneCan({ telemetry, active, notify }: Props) {
                   <td className="mono dim">{n.swCrc ?? "—"}</td>
                   <td className="dc-actions">
                     <button disabled={!n.online || busy} onClick={() => setParamsNode(n.id)}>
+                      <Icon name="parameters" />
                       Parameters
                     </button>
                     <button disabled={!n.online || busy || updating || telemetry.armed} onClick={() => chooseFirmware(n)} title={telemetry.armed ? "Disarm the vehicle first" : "Send a firmware file (.bin or .apj) to this node"}>
+                      <Icon name="upload" />
                       Update
                     </button>
                     <button className="danger" disabled={!n.online || busy} onClick={() => setRestart(n)}>
+                      <Icon name="reboot" />
                       Restart
                     </button>
                   </td>
@@ -230,6 +235,7 @@ export function DroneCan({ telemetry, active, notify }: Props) {
             </h2>
             {updating && (
               <button className="danger" disabled={busy} onClick={() => void run("Update", () => api.dronecanCancelUpdate())}>
+                <Icon name="close" />
                 Cancel
               </button>
             )}

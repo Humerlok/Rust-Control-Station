@@ -1,5 +1,6 @@
 /** The simulator's own output (stdout/stderr), newest at the bottom, following new lines unless the user scrolled up. */
 import { useEffect, useRef } from "react";
+import { Icon } from "../../icons/Icon";
 
 type Props = { lines: string[]; open: boolean; onClear: () => void };
 
@@ -23,6 +24,7 @@ export function LogConsole({ lines, open, onClear }: Props) {
           }}
           disabled={lines.length === 0}
         >
+          <Icon name="clear" />
           Clear
         </button>
       </summary>

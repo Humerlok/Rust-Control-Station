@@ -145,6 +145,7 @@ export function ActionsPanel({ telemetry, notify }: Props) {
             ))}
           </select>
           <button disabled={!enabled || !mode} onClick={() => run(`Mode ${mode}`, () => api.setMode(mode))}>
+            <Icon name="check" />
             Set Mode
           </button>
         </div>

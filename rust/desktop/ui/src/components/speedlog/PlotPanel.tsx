@@ -412,6 +412,7 @@ export function PlotPanel(props: Props) {
             <Icon name="arrow-down" size={13} />
           </button>
           <button title="Remove every trace" disabled={panel.traces.length === 0} onClick={props.onClear}>
+            <Icon name="clear" />
             Clear
           </button>
           <button title="Close the panel" aria-label="Close panel" onClick={props.onClose}>
@@ -452,7 +453,7 @@ export function PlotPanel(props: Props) {
                   </span>
                 )}
                 <button className="sl-chip-remove" aria-label={`Remove ${key}`} title="Remove the trace" onClick={() => props.onRemoveTrace(trace)}>
-                  ×
+                  <Icon name="close" size={12} />
                 </button>
               </li>
             );

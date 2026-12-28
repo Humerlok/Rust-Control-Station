@@ -124,6 +124,7 @@ export function ExtendedTuning({ telemetry, notify }: Props) {
           {p.refreshing ? "Refreshing…" : "Refresh Params"}
         </button>
         <button disabled={p.list.length === 0 || busy} onClick={() => void refreshScreen()}>
+          <Icon name="refresh" />
           Refresh Screen
         </button>
         <button className="ok" disabled={!canUseVehicle || pending.length === 0 || busy || p.refreshing} onClick={startWrite}>

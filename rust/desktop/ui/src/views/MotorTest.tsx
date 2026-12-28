@@ -240,9 +240,11 @@ export function MotorTest({ telemetry, active, notify }: Props) {
             </div>
             <div className="row motor-actions">
               <button disabled={!canTest || count === 0} onClick={startAll}>
+                <Icon name="motor-test" />
                 Test all motors
               </button>
               <button disabled={!canTest || count === 0} onClick={startSequence}>
+                <Icon name="play" />
                 Test all in sequence
               </button>
             </div>
@@ -304,6 +306,7 @@ export function MotorTest({ telemetry, active, notify }: Props) {
                 <input type="number" step="0.5" min={0} max={30} value={spinArm} onChange={(e) => setSpinArm(e.target.value)} />
               </label>
               <button disabled={!connected || telemetry.armed || busy || spinArm.trim() === ""} onClick={() => writeSpin("arm", spinArm)}>
+                <Icon name="check" />
                 Set
               </button>
             </div>
@@ -313,6 +316,7 @@ export function MotorTest({ telemetry, active, notify }: Props) {
                 <input type="number" step="0.5" min={0} max={30} value={spinMin} onChange={(e) => setSpinMin(e.target.value)} />
               </label>
               <button disabled={!connected || telemetry.armed || busy || spinMin.trim() === ""} onClick={() => writeSpin("min", spinMin)}>
+                <Icon name="check" />
                 Set
               </button>
             </div>

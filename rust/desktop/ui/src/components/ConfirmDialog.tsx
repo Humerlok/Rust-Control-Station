@@ -3,6 +3,7 @@
  * `tone` colours the dialog (warn/danger); `children` renders extra controls between the message and the buttons.
  */
 import { useEffect, type ReactNode } from "react";
+import { Icon } from "../icons/Icon";
 
 type Props = {
   title: string;
@@ -49,8 +50,12 @@ export function ConfirmDialog({
         {message && <p>{message}</p>}
         {children}
         <div className="buttons">
-          <button onClick={onCancel} autoFocus={focusCancel}>{cancelLabel}</button>
+          <button onClick={onCancel} autoFocus={focusCancel}>
+            <Icon name="close" />
+            {cancelLabel}
+          </button>
           <button className={confirmClass} onClick={onConfirm} autoFocus={!focusCancel}>
+            <Icon name={tone === "danger" ? "warning" : "check"} />
             {confirmLabel}
           </button>
         </div>

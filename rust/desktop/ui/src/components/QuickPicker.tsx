@@ -4,6 +4,7 @@
  */
 import { useMemo, useState } from "react";
 import type { FieldInfo } from "../types";
+import { Icon } from "../icons/Icon";
 
 type Props = {
   fields: FieldInfo[];
@@ -59,8 +60,12 @@ export function QuickPicker({ fields, current, onPick, onCancel }: Props) {
           {visible.length === 0 && <p className="dim">No matching fields.</p>}
         </div>
         <div className="buttons">
-          <button onClick={onCancel}>Cancel</button>
+          <button onClick={onCancel}>
+            <Icon name="close" />
+            Cancel
+          </button>
           <button className="primary" onClick={() => onPick(selected)}>
+            <Icon name="check" />
             Apply
           </button>
         </div>

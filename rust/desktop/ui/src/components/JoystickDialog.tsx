@@ -21,6 +21,7 @@ import {
   type Telemetry,
 } from "../types";
 import { ButtonRow, ChannelRow } from "./JoystickRows";
+import { Icon } from "../icons/Icon";
 
 type Props = {
   telemetry: Telemetry;
@@ -300,18 +301,24 @@ function JoystickSetup({ telemetry, state, refreshDevices, notify, onClose }: Pr
             ))}
           </select>
           <button aria-label="Refresh joystick list" title="Refresh the joystick list" onClick={() => refreshDevices().catch(() => undefined)}>
+            <Icon name="refresh" />
             Refresh
           </button>
           {running ? (
             <button className="danger" disabled={busy} onClick={disable}>
+              <Icon name="stop" />
               Disable
             </button>
           ) : (
             <button className="primary" disabled={busy || !connected || !selectedName} onClick={enable}>
+              <Icon name="play" />
               Enable
             </button>
           )}
-          <button onClick={save}>Save</button>
+          <button onClick={save}>
+            <Icon name="save" />
+            Save
+          </button>
           <label className="toggle">
             <input type="checkbox" checked={config.elevons} onChange={(event) => setConfig({ ...config, elevons: event.target.checked })} />
             Elevons
@@ -320,13 +327,20 @@ function JoystickSetup({ telemetry, state, refreshDevices, notify, onClose }: Pr
             <input type="checkbox" checked={config.manualControl} onChange={(event) => setConfig({ ...config, manualControl: event.target.checked })} />
             Manual Control
           </label>
-          <button onClick={exportProfile}>Export</button>
-          <button onClick={importProfile}>Import</button>
+          <button onClick={exportProfile}>
+            <Icon name="upload" />
+            Export
+          </button>
+          <button onClick={importProfile}>
+            <Icon name="download" />
+            Import
+          </button>
           <span className="dim joy-profile">
             Profile: {vehicleType}
             {dirty ? " (unsaved changes)" : ""}
           </span>
           <button className="joy-close" aria-label="Close joystick setup" onClick={onClose}>
+            <Icon name="close" />
             Close
           </button>
         </div>

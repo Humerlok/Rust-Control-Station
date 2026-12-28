@@ -296,7 +296,10 @@ export function Simulation({ sitl, link, notify, onFlightData }: Props) {
                   <span className="mono ellipsis" title={chosen.path}>
                     {chosen.path}
                   </span>
-                  <button onClick={() => void pickBinary()}>Change…</button>
+                  <button onClick={() => void pickBinary()}>
+                    <Icon name="edit" />
+                    Change…
+                  </button>
                 </div>
               )}
               {chosenBuild && (
@@ -305,6 +308,7 @@ export function Simulation({ sitl, link, notify, onFlightData }: Props) {
                     <>
                       <span className="badge ok">Downloaded</span>
                       <button onClick={() => void download(true)} disabled={active} title="Download this build again (picks up a newer one)">
+                        <Icon name="refresh" />
                         Update
                       </button>
                     </>
@@ -313,6 +317,7 @@ export function Simulation({ sitl, link, notify, onFlightData }: Props) {
                       <span className="badge warn">Not downloaded</span>
                       <span className="dim">{chosenBuild.files.length} file{chosenBuild.files.length > 1 ? "s" : ""}, downloaded on start</span>
                       <button onClick={() => void download(false)} disabled={active}>
+                        <Icon name="download" />
                         Download now
                       </button>
                     </>
@@ -368,7 +373,10 @@ export function Simulation({ sitl, link, notify, onFlightData }: Props) {
           <section className="panel sim-card">
             <header>
               <h2>Model</h2>
-              <button onClick={() => void pickModel()}>Add model…</button>
+              <button onClick={() => void pickModel()}>
+                <Icon name="plus" />
+                Add model…
+              </button>
             </header>
             <div className="sim-card-body sim-model">
               <div className="row">
@@ -389,6 +397,7 @@ export function Simulation({ sitl, link, notify, onFlightData }: Props) {
                 </select>
                 {modelPath && (
                   <button onClick={() => setRecentModels((list) => list.filter((p) => p !== modelPath))} title="Remove from this list (the file is not touched)">
+                    <Icon name="trash" />
                     Forget
                   </button>
                 )}
@@ -438,7 +447,10 @@ export function Simulation({ sitl, link, notify, onFlightData }: Props) {
                 <span className="mono ellipsis" title={paramPath ?? undefined}>
                   {paramPath ? fileName(paramPath) : "frame defaults only"}
                 </span>
-                <button onClick={() => void pickParams()}>{paramPath ? "Change…" : "Add .param…"}</button>
+                <button onClick={() => void pickParams()}>
+                  <Icon name={paramPath ? "edit" : "plus"} />
+                  {paramPath ? "Change…" : "Add .param…"}
+                </button>
                 {paramPath && (
                   <button
                     onClick={() =>
@@ -449,6 +461,7 @@ export function Simulation({ sitl, link, notify, onFlightData }: Props) {
                       })
                     }
                   >
+                    <Icon name="trash" />
                     Remove
                   </button>
                 )}
@@ -466,6 +479,7 @@ export function Simulation({ sitl, link, notify, onFlightData }: Props) {
               <h2>Takeoff location</h2>
               {naming === null ? (
                 <button onClick={() => setNaming("")} title="Remember this point with a name">
+                  <Icon name="set-wp" />
                   Save location…
                 </button>
               ) : (
@@ -478,9 +492,11 @@ export function Simulation({ sitl, link, notify, onFlightData }: Props) {
                 >
                   <input autoFocus placeholder="Location name" value={naming} onChange={(e) => setNaming(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setNaming(null)} />
                   <button type="submit" className="primary" disabled={naming.trim() === ""}>
+                    <Icon name="save" />
                     Save
                   </button>
                   <button type="button" onClick={() => setNaming(null)}>
+                    <Icon name="close" />
                     Cancel
                   </button>
                 </form>
@@ -503,7 +519,7 @@ export function Simulation({ sitl, link, notify, onFlightData }: Props) {
                     </button>
                     {l.name !== CMAC.name && (
                       <button className="sim-chip-x" onClick={() => setLocations((list) => list.filter((x) => x.name !== l.name))} aria-label={`Forget ${l.name}`} title="Forget this location">
-                        ×
+                        <Icon name="close" size={12} />
                       </button>
                     )}
                   </span>
@@ -520,6 +536,7 @@ export function Simulation({ sitl, link, notify, onFlightData }: Props) {
                   <input type="checkbox" checked={advanced} onChange={(e) => setAdvanced(e.target.checked)} /> Advanced
                 </label>
                 <button onClick={() => setSettings({})} disabled={Object.keys(settings).length === 0} title="Back to the SITL defaults">
+                  <Icon name="undo" />
                   Reset
                 </button>
               </div>

@@ -261,6 +261,7 @@ export function MavFtp({ connected, active: shown, notify }: Props) {
             setPending({ kind: "mkdir" });
           }}
         >
+          <Icon name="plus" />
           New folder
         </button>
         <button disabled={disabled} onClick={() => fileInput.current?.click()}>
@@ -276,6 +277,7 @@ export function MavFtp({ connected, active: shown, notify }: Props) {
           Download
         </button>
         <button disabled={disabled || !selectedEntry || selectedEntry.isDir} onClick={() => void checksum()}>
+          <Icon name="check" />
           CRC32
         </button>
         <button
@@ -286,6 +288,7 @@ export function MavFtp({ connected, active: shown, notify }: Props) {
             setPending({ kind: "rename", entry: selectedEntry });
           }}
         >
+          <Icon name="edit" />
           Rename
         </button>
         <button className="danger" disabled={disabled || !selectedEntry} onClick={() => selectedEntry && setPending({ kind: "delete", entry: selectedEntry })}>
@@ -295,6 +298,7 @@ export function MavFtp({ connected, active: shown, notify }: Props) {
         <span className="spacer" />
         {busy && (
           <button onClick={() => void api.ftpCancel()} title="Stop the running transfer">
+            <Icon name="close" />
             Cancel
           </button>
         )}

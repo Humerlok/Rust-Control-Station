@@ -183,7 +183,10 @@ export function Parameters({ notify }: Props) {
       {p.rebootRequired && (
         <p className="warn-banner status-line" role="status">
           Reboot required for some of the written parameters to take effect.{" "}
-          <button onClick={() => paramStore.clearRebootNotice()}>Dismiss</button>
+          <button onClick={() => paramStore.clearRebootNotice()}>
+            <Icon name="close" />
+            Dismiss
+          </button>
         </p>
       )}
       {info && (

@@ -3,6 +3,7 @@
  * Props: differing rows (`value` is the number to write), count of file params missing on the vehicle, onApply, onClose.
  */
 import { useEffect, useState } from "react";
+import { Icon } from "../icons/Icon";
 
 export type CompareRow = { name: string; current: string; file: string; value: number };
 
@@ -67,12 +68,16 @@ export function ParamCompareDialog({ rows, missing, onApply, onClose }: Props) {
           </div>
         )}
         <div className="buttons">
-          <button onClick={onClose}>Close</button>
+          <button onClick={onClose}>
+            <Icon name="close" />
+            Close
+          </button>
           <button
             className="primary"
             disabled={selected.size === 0}
             onClick={() => onApply(rows.filter((r) => selected.has(r.name)))}
           >
+            <Icon name="check" />
             Apply selected ({selected.size})
           </button>
         </div>

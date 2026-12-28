@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "../../api";
 import type { SpeedLogInfo, VehicleLogEntry, VehicleLogProgress } from "../../types";
 import { formatBytes } from "./speedlogUtils";
+import { Icon } from "../../icons/Icon";
 
 type Props = {
   connected: boolean;
@@ -99,10 +100,11 @@ export function VehicleLogsDialog({ connected, onClose, onOpened, notify }: Prop
           <h2>Vehicle logs</h2>
           <div className="sl-dialog-tools">
             <button onClick={refresh} disabled={!connected || !!busy}>
+              <Icon name="refresh" />
               Refresh
             </button>
             <button onClick={onClose} disabled={!!busy} aria-label="Close">
-              ×
+              <Icon name="close" size={12} />
             </button>
           </div>
         </header>
@@ -127,6 +129,7 @@ export function VehicleLogsDialog({ connected, onClose, onOpened, notify }: Prop
               )}
               {downloading && (
                 <button onClick={() => api.logsCancel()} className="danger">
+                  <Icon name="close" />
                   Cancel
                 </button>
               )}
@@ -154,9 +157,11 @@ export function VehicleLogsDialog({ connected, onClose, onOpened, notify }: Prop
                       <td className="dim">{entry.source.type === "ftp" ? "MAVFTP" : "LOG"}</td>
                       <td className="num sl-row-actions">
                         <button className="primary" disabled={!!busy || !connected} onClick={() => open(entry)}>
+                          <Icon name="speedlog" />
                           Open
                         </button>
                         <button disabled={!!busy || !connected} onClick={() => save(entry)}>
+                          <Icon name="save" />
                           Save…
                         </button>
                       </td>

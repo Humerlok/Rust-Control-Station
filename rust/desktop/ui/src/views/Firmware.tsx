@@ -175,6 +175,7 @@ export function Firmware({ connected, notify }: Props) {
         <h2>1. Firmware</h2>
         <div className="fw-row">
           <button disabled={!!busy} onClick={() => void loadCatalog()}>
+            <Icon name="refresh" />
             {busy === "catalog" ? "Loading..." : boards ? "Reload list" : "Load official list"}
           </button>
           <select value={boardId ?? ""} disabled={!boards} onChange={(e) => setBoardId(Number(e.target.value))} aria-label="Board">
@@ -288,7 +289,10 @@ export function Firmware({ connected, notify }: Props) {
             <Icon name="firmware" />
             Flash firmware
           </button>
-          {flashing && <button onClick={() => void api.firmwareCancel()}>Cancel</button>}
+          {flashing && <button onClick={() => void api.firmwareCancel()}>
+            <Icon name="close" />
+            Cancel
+          </button>}
           {!loaded && <span className="dim">Load a firmware first.</span>}
           {loaded && !board && <span className="dim">Identify the board first.</span>}
         </div>

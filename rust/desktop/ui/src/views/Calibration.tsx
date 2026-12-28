@@ -8,6 +8,7 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { VehiclePose } from "../components/VehiclePose";
 import type { CalibrationKind, StatusText, Telemetry } from "../types";
 import { useCalibration } from "../useCalibration";
+import { Icon } from "../icons/Icon";
 
 type Props = {
   telemetry: Telemetry;
@@ -95,6 +96,7 @@ export function Calibration({ telemetry, messages, notify }: Props) {
             <>
               {" "}
               <button disabled={busy} onClick={() => void run("Cancel", () => api.calibrationCancel())}>
+                <Icon name="close" />
                 Cancel calibration
               </button>
             </>
@@ -110,12 +112,15 @@ export function Calibration({ telemetry, messages, notify }: Props) {
           <div className="cal-body">
             <div className="row">
               <button disabled={!canStart} onClick={() => void start("accel_full", "Accelerometer")}>
+                <Icon name="calibration" />
                 Full calibration (6 positions)
               </button>
               <button disabled={!canStart} onClick={() => void start("accel_level", "Level")}>
+                <Icon name="level" />
                 Level only
               </button>
               <button disabled={!canStart} onClick={() => void start("accel_simple", "Simple accelerometer")}>
+                <Icon name="calibration" />
                 Simple
               </button>
             </div>
@@ -138,6 +143,7 @@ export function Calibration({ telemetry, messages, notify }: Props) {
                   disabled={cal.state !== "waiting" || busy}
                   onClick={() => void run("Position confirmed", () => api.calibrationAccelConfirm())}
                 >
+                  <Icon name="check" />
                   Done — vehicle is in position
                 </button>
               </div>
@@ -152,6 +158,7 @@ export function Calibration({ telemetry, messages, notify }: Props) {
           <div className="cal-body">
             <div className="row">
               <button disabled={!canStart} onClick={() => void start("compass", "Compass")}>
+                <Icon name="compass" />
                 Start onboard calibration
               </button>
               <button
@@ -159,6 +166,7 @@ export function Calibration({ telemetry, messages, notify }: Props) {
                 disabled={!(kindIs("compass") && active) || busy}
                 onClick={() => void run("Accept", () => api.calibrationCompassAccept())}
               >
+                <Icon name="check" />
                 Accept
               </button>
               <button
@@ -166,6 +174,7 @@ export function Calibration({ telemetry, messages, notify }: Props) {
                 disabled={!(kindIs("compass") && active) || busy}
                 onClick={() => void run("Cancel", () => api.calibrationCompassCancel())}
               >
+                <Icon name="close" />
                 Cancel
               </button>
             </div>
@@ -196,6 +205,7 @@ export function Calibration({ telemetry, messages, notify }: Props) {
           <div className="cal-body">
             <div className="row">
               <button disabled={!canStart} onClick={() => void start("radio", "Radio")}>
+                <Icon name="radio" />
                 Start radio calibration
               </button>
               <button
@@ -203,6 +213,7 @@ export function Calibration({ telemetry, messages, notify }: Props) {
                 disabled={!(kindIs("radio") && active) || busy}
                 onClick={() => void run("Radio", () => api.radioCalibrationFinish())}
               >
+                <Icon name="save" />
                 Finish — save min/max/trim
               </button>
             </div>
@@ -246,6 +257,7 @@ export function Calibration({ telemetry, messages, notify }: Props) {
                 )
               }
             >
+              <Icon name="action" />
               ESC calibration…
             </button>
           </div>
@@ -258,6 +270,7 @@ export function Calibration({ telemetry, messages, notify }: Props) {
           <div className="cal-body">
             <p className="dim">Keep the vehicle completely still while the gyros are zeroed.</p>
             <button disabled={!canStart} onClick={() => ask("gyro", "Calibrate gyros?", "Keep the vehicle still on a level surface.")}>
+              <Icon name="gyro" />
               Calibrate gyro
             </button>
           </div>
@@ -270,6 +283,7 @@ export function Calibration({ telemetry, messages, notify }: Props) {
           <div className="cal-body">
             <p className="dim">Resets the ground pressure reference. Do it before flying.</p>
             <button disabled={!canStart} onClick={() => ask("baro", "Calibrate barometer?", "Keep the vehicle still and out of wind.")}>
+              <Icon name="gauge" />
               Calibrate barometer
             </button>
           </div>
